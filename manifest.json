@@ -1,0 +1,13 @@
+{
+  "background_color": "#f7f6f0",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "AFEM – Application Financière d'Économie Moderne",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "AFEM",
+  "start_url": "/",
+  "theme_color": "#123c2d",
+  "id": "/AFEM-Nouveau-Projet/",
+  "description": "Gestion • Épargne • Crédit • Développement"
+}
