@@ -179,6 +179,45 @@ function render(){
  $('rDeposits').textContent=money(sum('Dépôt'));$('rWithdrawals').textContent=money(sum('Retrait'));$('rPrincipal').textContent=money(principalTotal);$('rIncome').textContent=money(income);$('rLoans').textContent=money(sum('Crédit'));$('rDebt').textContent=money(Math.max(0,sum('Crédit')-principalTotal));
 }
 // Aucun cache local n'est fusionné automatiquement avec le cloud : les données Supabase existantes restent la source de vérité.
+ /* AFEM - Depo lokal pou operasyon offline */
+const AFEM_OFFLINE_KEY = 'afem_pending_operations_v1';
+
+function afemGetPending() {
+  try {
+    return JSON.parse(localStorage.getItem(AFEM_OFFLINE_KEY) || '[]');
+  } catch (error) {
+    return [];
+  }
+}
+
+function afemSavePending(operation) {
+  const pending = afemGetPending();
+
+  const offlineId = (crypto.randomUUID)
+    ? crypto.randomUUID()
+    : 'afem-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+
+  pending.push({
+    ...operation,
+    offline_id: offlineId,
+    created_offline_at: new Date().toISOString(),
+    sync_status: 'pending'
+  });
+
+  localStorage.setItem(AFEM_OFFLINE_KEY, JSON.stringify(pending));
+}
+
+function afemRemovePending(offlineId) {
+  const pending = afemGetPending().filter(
+    item => item.offline_id !== offlineId
+  );
+
+  localStorage.setItem(AFEM_OFFLINE_KEY, JSON.stringify(pending));
+}
+
+function afemPendingCount() {
+  return afemGetPending().length;
+}
 choose('admin');
 $('txType').onchange();
 </script>
