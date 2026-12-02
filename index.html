@@ -170,5 +170,19 @@ function render(){
 choose('admin');
 $('txType').onchange();
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(function (registration) {
+        console.log("AFEM PWA aktive:", registration.scope);
+      })
+      .catch(function (error) {
+        console.error("Erè Service Worker:", error);
+      });
+  });
+}
+</script>
 </body>
 </html>
