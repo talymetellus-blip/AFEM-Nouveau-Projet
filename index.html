@@ -160,13 +160,117 @@ $('searchMember').oninput=render;
 $('memberRows').onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;const m=db.members.find(x=>x.id===b.dataset.id);if(!m)return;try{if(b.dataset.action==='toggle'){const {error}=await sb.from('members').update({active:m.archived}).eq('id',m.id);if(error)throw error;await loadAdminData();}if(b.dataset.action==='pin'){const p=prompt('Nouveau PIN à 4 chiffres');if(p===null)return;if(!/^\d{4}$/.test(p)){alert('Le PIN doit contenir 4 chiffres.');return}await callMemberService({action:'reset_pin',member_id:m.id,phone:m.phone,pin:p});alert('PIN du membre modifié sur Supabase.');}}catch(err){alert('Action impossible : '+err.message)}};
 $('txType').onchange=()=>{$('loanFields').classList.toggle('hidden',$('txType').value!=='Crédit');$('repayFields').classList.toggle('hidden',$('txType').value!=='Remboursement');$('txAmount').readOnly=$('txType').value==='Remboursement'};
 ['principal','interest','penalty'].forEach(id=>$(id).oninput=()=>{if($('txType').value==='Remboursement')$('txAmount').value=['principal','interest','penalty'].reduce((s,k)=>s+Number($(k).value||0),0)});
-$('txForm').onsubmit=async e=>{e.preventDefault();const memberId=$('txMember').value,type=$('txType').value,amount=Number($('txAmount').value),m=db.members.find(x=>x.id===memberId);if(!m||!Number.isFinite(amount)||amount<=0)return alert('Membre ou montant invalide.');let principal=0,interest=0,penalty=0;if(type==='Retrait'&&amount>balance(memberId))return alert('Épargne insuffisante.');if(type==='Crédit'&&amount>cashBal())return alert('Caisse administrative insuffisante pour ce crédit.');if(type==='Retrait'&&amount>cashBal())return alert('Caisse administrative insuffisante pour ce retrait.');if(type==='Remboursement'){principal=+$('principal').value;interest=+$('interest').value;penalty=+$('penalty').value;if(Math.abs(principal+interest+penalty-amount)>.001)return alert('Le total doit égaler capital + intérêts + pénalité.');const debt=Math.max(0,activeTx().filter(t=>t.memberId===memberId&&t.type==='Crédit').reduce((s,t)=>s+t.amount,0)-activeTx().filter(t=>t.memberId===memberId&&t.type==='Remboursement').reduce((s,t)=>s+(t.principal||0),0));if(principal>debt)return alert('Le capital dépasse la dette restante ('+money(debt)+').');}
- const payload={p_member_id:memberId,p_type:TYPE_TO_DB[type],p_amount:amount,p_operation_date:todayISO(),p_note:$('txNote').value.trim(),p_capital:principal,p_interest:interest,p_penalty:penalty,p_rate:type==='Crédit'?Number($('rate').value):null};try{const {error}=await sb.rpc('afem_record_transaction',payload);if(error)throw error;e.target.reset();$('txType').value='Dépôt';$('loanFields').classList.add('hidden');$('repayFields').classList.add('hidden');$('txAmount').readOnly=false;await loadAdminData();alert('Opération et mouvement de caisse enregistrés sur Supabase.');}catch(err){alert('Enregistrement impossible : '+err.message)}};
-$('cashForm').onsubmit=async e=>{e.preventDefault();const amount=+$('cashAmount').value,direction=$('cashDirection').value;if(amount<=0)return;if(direction==='Sortie'&&amount>cashBal())return alert('Solde de caisse insuffisant.');try{const {error}=await sb.from('admin_cash').insert({operation:direction,amount,operation_date:todayISO(),note:$('cashNote').value.trim()});if(error)throw error;e.target.reset();await loadAdminData();}catch(err){alert('Mouvement non enregistré : '+err.message)}};
-$('fundForm').onsubmit=async e=>{e.preventDefault();const kind=$('fundKind').value,direction=$('fundDir').value,amount=+$('fundAmount').value;if(amount<=0)return;if(direction==='Sortie'&&amount>fundBal(kind))return alert('Solde du fonds insuffisant.');try{const {error}=await sb.from('special_funds').insert({fund_type:kind,direction,amount,operation_date:todayISO(),note:$('fundNote').value.trim()});if(error)throw error;e.target.reset();await loadAdminData();alert('Mouvement du fonds spécial enregistré sur Supabase.');}catch(err){alert('Mouvement non enregistré : '+err.message)}};
-function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AFEM-sauvegarde-cloud.json';a.click();URL.revokeObjectURL(url)}
-$('exportBtn').onclick=exportData;$('exportBtn2').onclick=exportData;
-$('rate').onchange=async()=>{const rate=Number($('rate').value);try{const {error}=await sb.from('app_settings').update({loan_rate:rate}).eq('id',1);if(error)throw error;db.rate=rate;}catch(err){alert('Le taux n’a pas été enregistré : '+err.message);$('rate').value=String(db.rate);}};
+  
+$('txForm').onsubmit=async e=>{
+  e.preventDefault();
+
+  const memberId=$('txMember').value;
+  const type=$('txType').value;
+  const amount=Number($('txAmount').value);
+  const m=db.members.find(x=>x.id===memberId);
+
+  if(!m||!Number.isFinite(amount)||amount<=0)
+    return alert('Membre ou montant invalide.');
+
+  let principal=0,interest=0,penalty=0;
+
+  if(type==='Retrait'&&amount>balance(memberId))
+    return alert('Épargne insuffisante.');
+
+  if(type==='Crédit'&&amount>cashBal())
+    return alert('Caisse administrative insuffisante pour ce crédit.');
+
+  if(type==='Retrait'&&amount>cashBal())
+    return alert('Caisse administrative insuffisante pour ce retrait.');
+
+  if(type==='Remboursement'){
+    principal=+$('principal').value;
+    interest=+$('interest').value;
+    penalty=+$('penalty').value;
+
+    if(Math.abs(principal+interest+penalty-amount)>.001)
+      return alert('Le total doit égaler capital + intérêts + pénalité.');
+
+    const debt=Math.max(0,
+      activeTx().filter(t=>t.memberId===memberId&&t.type==='Crédit').reduce((s,t)=>s+t.amount,0)-
+      activeTx().filter(t=>t.memberId===memberId&&t.type==='Remboursement').reduce((s,t)=>s+(t.principal||0),0)
+    );
+
+    if(principal>debt)
+      return alert('Le capital dépasse la dette restante ('+money(debt)+').');
+  }
+
+  const payload={
+    p_member_id:memberId,
+    p_type:TYPE_TO_DB[type],
+    p_amount:amount,
+    p_operation_date:todayISO(),
+    p_note:$('txNote').value.trim(),
+    p_capital:principal,
+    p_interest:interest,
+    p_penalty:penalty,
+    p_rate:type==='Crédit'?Number($('rate').value):null
+  };
+
+  const offlineId=afemNewOperationId();
+
+  if(!navigator.onLine){
+    try{
+      afemSavePending(payload,offlineId);
+      e.target.reset();
+      $('txType').value='Dépôt';
+      $('loanFields').classList.add('hidden');
+      $('repayFields').classList.add('hidden');
+      $('txAmount').readOnly=false;
+      return alert('Opération enregistrée sur ce téléphone. Elle sera envoyée à Supabase quand Internet revient.');
+    }catch(err){
+      return alert('Impossible de sauvegarder localement : '+err.message);
+    }
+  }
+
+  try{
+    const {error}=await sb.rpc('afem_record_transaction',{
+      ...payload,
+      p_idempotency_key:offlineId
+    });
+
+    if(error)throw error;
+
+    e.target.reset();
+    $('txType').value='Dépôt';
+    $('loanFields').classList.add('hidden');
+    $('repayFields').classList.add('hidden');
+    $('txAmount').readOnly=false;
+
+    try{
+      await loadAdminData();
+    }catch(refreshError){
+      console.warn('Actualisation impossible:',refreshError);
+    }
+
+    alert('Opération enregistrée sur Supabase.');
+  }catch(err){
+    const msg=String(err.message||err);
+    const networkError=!navigator.onLine||err instanceof TypeError||/fetch|network|failed to send/i.test(msg);
+
+    if(networkError){
+      try{
+        afemSavePending(payload,offlineId);
+        e.target.reset();
+        $('txType').value='Dépôt';
+        $('loanFields').classList.add('hidden');
+        $('repayFields').classList.add('hidden');
+        $('txAmount').readOnly=false;
+        return alert('Connexion interrompue. Opération sauvegardée localement; elle sera renvoyée quand Internet revient.');
+      }catch(saveError){
+        return alert('Erreur de connexion et sauvegarde locale impossible : '+saveError.message);
+      }
+    }
+
+    alert('Enregistrement impossible : '+msg);
+  }
+};
+ 
 function render(){
  $('mCount').textContent=db.members.filter(m=>!m.archived).length;$('savings').textContent=money(db.members.reduce((s,m)=>s+balance(m.id),0));$('loans').textContent=money(activeTx().filter(t=>t.type==='Crédit').reduce((s,t)=>s+t.amount,0));$('admincash').textContent=money(cashBal());$('cashBalance').textContent=money(cashBal());$('emergency').textContent=money(fundBal('secours'));$('death').textContent=money(fundBal('deces'));
  const recent=activeTx().slice(0,6);$('recent').innerHTML=recent.length?recent.map(t=>`<tr><td>${safe(t.date)}</td><td>${safe(db.members.find(m=>m.id===t.memberId)?.name||'—')}</td><td>${operationBadge(t.type)}</td><td><b>${money(t.amount)}</b></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Aucune opération.</td></tr>';
