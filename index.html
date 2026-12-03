@@ -323,19 +323,8 @@ function afemSavePending(operation, offlineId = afemNewOperationId()) {
   return offlineId;
 }
 
-function afemRemovePending(offlineId) {
-  const pending = afemGetPending().filter(
-    item => item.offline_id !== offlineId
-  );
-
-  localStorage.setItem(AFEM_OFFLINE_KEY, JSON.stringify(pending));
-}
-
-function afemPendingCount() {
-  return afemGetPending().length;
-}
-function afemPendingCount() {
-  return afemGetPending().length;
+ 
+   
  }choose('admin');
 $('txType').onchange();
 </script>
