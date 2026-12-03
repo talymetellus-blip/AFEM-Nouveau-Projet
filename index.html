@@ -288,7 +288,6 @@ function render(){
  $('rDeposits').textContent=money(sum('Dépôt'));$('rWithdrawals').textContent=money(sum('Retrait'));$('rPrincipal').textContent=money(principalTotal);$('rIncome').textContent=money(income);$('rLoans').textContent=money(sum('Crédit'));$('rDebt').textContent=money(Math.max(0,sum('Crédit')-principalTotal));
 }
 // Aucun cache local n'est fusionné automatiquement avec le cloud : les données Supabase existantes restent la source de vérité.
- /* AFEM - Depo lokal pou operasyon offline */
  
 /* AFEM - Depo lokal pou operasyon offline */
 const AFEM_OFFLINE_KEY = 'afem_pending_operations_v1';
