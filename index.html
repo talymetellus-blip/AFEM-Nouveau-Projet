@@ -164,7 +164,66 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true
  $('loginPass').value='';
  }catch(err){showError(err.message||'Connexion impossible. Vérifiez Internet et vos identifiants.');}finally{$('loginBtn').disabled=false;}};
 function openAdmin(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.remove('hidden');$('memberMain').classList.add('hidden');$('who').textContent='ADMIN CONNECTÉ · SUPABASE';render();}
-function openMember(m){activeMember=m;$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.add('hidden');$('memberMain').classList.remove('hidden');$('who').textContent='MEMBRE CONNECTÉ · ESPACE PERSONNEL';$('memberName').textContent=m.name;$('memberSavings').textContent=money(balance(m.id))+' G';const rows=db.transactions.filter(t=>t.memberId===m.id&&t.status!=='rejected').slice().reverse();$('memberHistory').innerHTML=rows.length?rows.map(t=>`<tr><td>${safe(t.date)}</td><td>${operationBadge(t.type)}</td><td><b>${money(t.amount)} G</b></td><td>${safe(t.note)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Aucune opération enregistrée.</td></tr>';}
+           let memberHistoryCategory = 'all';
+
+function renderMemberHistory() {
+  if (!activeMember) return;
+
+  const rows = db.transactions.filter(t =>
+    t.memberId === activeMember.id &&
+    t.status !== 'rejected' &&
+    !t.cancelled
+  );
+
+  const filtered = rows.filter(t => {
+    if (memberHistoryCategory === 'all') return true;
+
+    if (memberHistoryCategory === 'Autres') {
+      return !['Dépôt','Retrait','Crédit','Remboursement'].includes(t.type);
+    }
+
+    return t.type === memberHistoryCategory;
+  });
+
+  $('memberHistory').innerHTML = filtered.length
+    ? filtered.map(t => `
+      <tr>
+        <td>${safe(t.date)}</td>
+        <td>${operationBadge(t.type)}</td>
+        <td><b>${money(t.amount)} G</b></td>
+        <td>${safe(t.note)}</td>
+      </tr>
+    `).join('')
+    : '<tr><td colspan="4" class="empty">Aucune opération dans cette catégorie.</td></tr>';
+
+  document.querySelectorAll('#memberHistoryNav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.category === memberHistoryCategory);
+  });
+}
+
+function openMember(m) {
+  activeMember = m;
+  memberHistoryCategory = 'all';
+
+  $('loginGate').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('adminMain').classList.add('hidden');
+  $('memberMain').classList.remove('hidden');
+
+  $('who').textContent = 'MEMBRE CONNECTÉ · ESPACE PERSONNEL';
+  $('memberName').textContent = m.name;
+  $('memberSavings').textContent = money(balance(m.id)) + ' G';
+
+  renderMemberHistory();
+}
+
+$('memberHistoryNav').onclick = e => {
+  const button = e.target.closest('[data-category]');
+  if (!button) return;
+
+  memberHistoryCategory = button.dataset.category;
+  renderMemberHistory();
+};
 $('logout').onclick=async()=>{activeMember=null;sessionUser=null;await sb.auth.signOut();$('app').classList.add('hidden');$('loginGate').classList.remove('hidden');$('loginPass').value='';choose('admin');};
 $('nav').onclick=e=>{const b=e.target.closest('[data-page]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('#adminMain .page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));};
 $('memberForm').onsubmit=async e=>{e.preventDefault();const name=$('newName').value.trim(),phone=$('newPhone').value.trim(),pin=$('newPin').value;if(!name||!phone||!/^[0-9]{4}$/.test(pin)){alert('Vérifiez le nom, le téléphone et le PIN à 4 chiffres.');return}try{await callMemberService({action:'create_member',full_name:name,phone,pin});e.target.reset();await loadAdminData();alert('Membre créé et PIN sécurisé enregistré sur Supabase.');}catch(err){alert('Création impossible : '+err.message)}};
