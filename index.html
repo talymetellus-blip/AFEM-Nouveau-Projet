@@ -116,7 +116,41 @@ td{color:#263a2f;font-weight:550}
 <section id="settings" class="page hidden"><h1>⚙️ Paramètres</h1><div class="panel"><h2>Connexion Supabase</h2><p class="lead">Projet AFEM connecté au cloud. Les données existantes ne sont pas remplacées. Les accès restent protégés par Supabase Auth et les règles RLS. La suppression des données cloud n’est pas proposée dans cette version, afin de protéger l’historique financier.</p><button class="btn light" id="exportBtn2">Exporter une sauvegarde JSON</button></div></section>
 <div class="footer">AFEM — Économie collective au service de l’avenir.</div>
 </main>
-<section id="memberMain" class="hidden" style="max-width:900px;margin:20px auto;padding:12px"><div class="member-hero"><div>👤 ESPACE MEMBRE</div><h1 id="memberName"></h1><div class="metric" style="color:#e8eadf">Mon épargne disponible</div><div class="value" id="memberSavings">0,00 G</div></div><div class="panel"><h2>📚 Mon historique personnel</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Opération</th><th>Montant</th><th>Note</th></tr></thead><tbody id="memberHistory"></tbody></table></div></div></section>
+ <section id="memberMain" class="hidden" style="max-width:900px;margin:20px auto;padding:12px">
+  <div class="member-hero">
+    <div>👤 ESPACE MEMBRE</div>
+    <h1 id="memberName"></h1>
+    <div class="metric" style="color:#e8eadf">Mon épargne disponible</div>
+    <div class="value" id="memberSavings">0,00 G</div>
+  </div>
+
+  <div class="panel">
+    <h2>📚 Mon historique personnel</h2>
+
+    <div class="nav" id="memberHistoryNav">
+      <button type="button" class="active" data-category="all">Tout</button>
+      <button type="button" data-category="Dépôt">💰 Dépôts</button>
+      <button type="button" data-category="Retrait">💸 Retraits</button>
+      <button type="button" data-category="Crédit">🤝 Crédits</button>
+      <button type="button" data-category="Remboursement">↩️ Remboursements</button>
+      <button type="button" data-category="Autres">📄 Autres</button>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Opération</th>
+            <th>Montant</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="memberHistory"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>
 <script>
