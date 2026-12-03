@@ -289,6 +289,8 @@ function render(){
 }
 // Aucun cache local n'est fusionné automatiquement avec le cloud : les données Supabase existantes restent la source de vérité.
  /* AFEM - Depo lokal pou operasyon offline */
+ 
+/* AFEM - Depo lokal pou operasyon offline */
 const AFEM_OFFLINE_KEY = 'afem_pending_operations_v1';
 
 function afemGetPending() {
@@ -298,7 +300,8 @@ function afemGetPending() {
     return [];
   }
 }
- function afemNewOperationId() {
+
+function afemNewOperationId() {
   if (globalThis.crypto && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
@@ -323,10 +326,76 @@ function afemSavePending(operation, offlineId = afemNewOperationId()) {
   return offlineId;
 }
 
- 
-   
- }choose('admin');
+function afemRemovePending(offlineId) {
+  const pending = afemGetPending().filter(
+    item => item.offline_id !== offlineId
+  );
+  localStorage.setItem(AFEM_OFFLINE_KEY, JSON.stringify(pending));
+}
+
+function afemPendingCount() {
+  return afemGetPending().length;
+}
+
+let afemSyncInProgress = false;
+
+async function afemSyncPending() {
+  if (
+    !navigator.onLine ||
+    afemSyncInProgress ||
+    role !== 'admin' ||
+    !sessionUser
+  ) return;
+
+  const pending = afemGetPending();
+  if (!pending.length) return;
+
+  afemSyncInProgress = true;
+  let synced = 0;
+
+  try {
+    for (const item of pending) {
+      const {
+        offline_id,
+        created_offline_at,
+        sync_status,
+        ...payload
+      } = item;
+
+      try {
+        const { error } = await sb.rpc('afem_record_transaction', {
+          ...payload,
+          p_idempotency_key: offline_id
+        });
+
+        if (error) throw error;
+
+        afemRemovePending(offline_id);
+        synced++;
+      } catch (error) {
+        console.warn(
+          'AFEM: operasyon offline poko senkronize:',
+          offline_id,
+          error
+        );
+        break;
+      }
+    }
+
+    if (synced > 0) {
+      await loadAdminData();
+      console.info('AFEM: operasyon offline senkronize:', synced);
+    }
+  } finally {
+    afemSyncInProgress = false;
+  }
+}
+
+window.addEventListener('online', afemSyncPending);
+
+choose('admin');
 $('txType').onchange();
+
 </script>
 
 <script>
