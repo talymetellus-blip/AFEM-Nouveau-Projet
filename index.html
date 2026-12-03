@@ -298,13 +298,19 @@ function afemGetPending() {
     return [];
   }
 }
+ function afemNewOperationId() {
+  if (globalThis.crypto && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'afem-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+}
 
-function afemSavePending(operation) {
+function afemSavePending(operation, offlineId = afemNewOperationId()) {
   const pending = afemGetPending();
 
-  const offlineId = (crypto.randomUUID)
-    ? crypto.randomUUID()
-    : 'afem-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+  if (pending.some(item => item.offline_id === offlineId)) {
+    return offlineId;
+  }
 
   pending.push({
     ...operation,
@@ -314,6 +320,7 @@ function afemSavePending(operation) {
   });
 
   localStorage.setItem(AFEM_OFFLINE_KEY, JSON.stringify(pending));
+  return offlineId;
 }
 
 function afemRemovePending(offlineId) {
