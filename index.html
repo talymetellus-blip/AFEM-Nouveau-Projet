@@ -92,14 +92,24 @@ td{color:#263a2f;font-weight:550}
 <div class="panel"><h2>➕ Ajouter un membre</h2><form id="memberForm" class="row"><div class="field"><label>Nom complet</label><input id="newName" required></div><div class="field"><label>Téléphone</label><input id="newPhone" required></div><div class="field"><label>PIN (4 chiffres)</label><input id="newPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><button class="btn">Créer le membre</button></form></div>
 <div class="panel"><h2>📋 Liste des membres</h2><div class="field"><input id="searchMember" placeholder="Rechercher par nom ou téléphone"></div><div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Épargne</th><th>Statut</th><th>Action</th></tr></thead><tbody id="memberRows"></tbody></table></div></div></section>
 <section id="operations" class="page hidden"><h1>💳 Opérations financières</h1><div class="panel"><h2>Nouvelle opération</h2><form id="txForm"><div class="row"><div class="field"><label>Membre</label><select id="txMember" required><option value="">Choisir</option></select></div><div class="field"><label>Type</label><select id="txType"><option>Dépôt</option><option>Crédit</option><option>Remboursement</option><option>Retrait</option></select></div><div class="field"><label>Montant (gourdes)</label><input id="txAmount" type="number" min=".01" step=".01" required></div></div><div class="row" id="loanFields"><div class="field"><label>Taux d'intérêt (%)</label><select id="rate"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div></div><div class="row hidden" id="repayFields"><div class="field"><label>Capital</label><input id="principal" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Intérêts</label><input id="interest" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Pénalité</label><input id="penalty" type="number" min="0" step=".01" value="0"></div></div><div class="field"><label>Note</label><input id="txNote"></div><button class="btn">Enregistrer l'opération</button></form></div>
-<div class="panel">
-  <h2>📚 Mon historique personnel</h2>
-
-  <div class="nav" id="memberHistoryNav">
-    <button type="button" class="active" data-category="all">Tout</button>
-    <button type="button" data-category="Dépôt">💰 Dépôts</button>
-    <button type="button" data-category="Retrait">💸 Retraits</button>
-    <button type="button" data-category="Crédit">🤝 Crédits</button> <div class="tablewrap"><table><thead><tr><th>Date</th><th>Membre</th><th>Type</th><th>Montant</th><th>Note</th></tr></thead><tbody id="txRows"></tbody></table></div></div></section>
+  <div class="panel">
+  <h2>📋 Historique des opérations</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Membre</th>
+          <th>Type</th>
+          <th>Montant</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody id="txRows"></tbody>
+    </table>
+  </div>
+</div>
+</section>
 <section id="cash" class="page hidden"><h1>🏦 Caisse de l’administration</h1><p class="lead">Cette caisse est séparée de l'épargne appartenant aux membres.</p><div class="panel"><div class="metric">Solde administratif</div><div class="value goldtxt" id="cashBalance">0,00</div><form id="cashForm"><div class="row"><div class="field"><label>Mouvement</label><select id="cashDirection"><option>Entrée</option><option>Sortie</option></select></div><div class="field"><label>Montant</label><input id="cashAmount" type="number" min=".01" step=".01" required></div><div class="field"><label>Motif</label><input id="cashNote" required></div><button class="btn gold">Enregistrer</button></div></form></div><div class="panel"><h2>Mouvements de caisse</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Montant</th><th>Motif</th></tr></thead><tbody id="cashRows"></tbody></table></div></div></section>
 <section id="funds" class="page hidden"><h1>🛟 Fonds spéciaux</h1><div class="cards"><div class="card"><div class="metric">Kès sekou</div><div class="value" id="emergency">0,00</div></div><div class="card"><div class="metric">Fon de dè</div><div class="value" id="death">0,00</div></div></div><div class="panel"><h2>Enregistrer un mouvement</h2><form id="fundForm"><div class="row"><div class="field"><label>Fonds</label><select id="fundKind"><option value="secours">Kès sekou</option><option value="deces">Fon de dè</option></select></div><div class="field"><label>Type</label><select id="fundDir"><option>Entrée</option><option>Sortie</option></select></div><div class="field"><label>Montant</label><input id="fundAmount" type="number" min=".01" step=".01" required></div><div class="field"><label>Motif</label><input id="fundNote" required></div><button class="btn gold">Enregistrer</button></div></form></div><div class="panel"><h2>Historique</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Fonds</th><th>Mouvement</th><th>Montant</th><th>Motif</th></tr></thead><tbody id="fundRows"></tbody></table></div></div></section>
 <section id="reports" class="page hidden"><h1>📈 Rapports</h1><div class="cards"><div class="card"><div class="metric">Total dépôts</div><div class="value" id="rDeposits">0</div></div><div class="card"><div class="metric">Total retraits</div><div class="value" id="rWithdrawals">0</div></div><div class="card"><div class="metric">Capital remboursé</div><div class="value" id="rPrincipal">0</div></div><div class="card"><div class="metric">Intérêts + pénalités</div><div class="value" id="rIncome">0</div></div><div class="card"><div class="metric">Crédits accordés</div><div class="value" id="rLoans">0</div></div><div class="card"><div class="metric">Dette restante</div><div class="value" id="rDebt">0</div></div></div><div class="panel"><button class="btn light" id="exportBtn">⬇️ Exporter sauvegarde JSON</button></div></section>
