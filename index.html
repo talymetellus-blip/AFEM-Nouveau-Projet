@@ -221,7 +221,7 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true
  const {data:profile,error:pe}=await sb.from('profiles').select('role').eq('id',data.user.id).maybeSingle();if(pe)throw pe;if(profile?.role!=='admin'){await sb.auth.signOut();throw new Error('Ce compte n’a pas le rôle administrateur AFEM.');}
  sessionUser=data.user;activeMember=null;await loadAdminData();openAdmin();await afemSyncPending();
  }else{
- const phone=$('loginPhone').value.trim();if(!/^\d{8}$/.test(phone.replace(/\D/g,''))&&!/^509\d{8}$/.test(phone.replace(/\D/g,'')))throw new Error('Entrez un numéro de téléphone valide.');
+ const phone=$('loginPhone').value.replace(/\D/g,'');if(!/^\d{8}$/.test(phone.replace(/\D/g,''))&&!/^509\d{8}$/.test(phone.replace(/\D/g,'')))throw new Error('Entrez un numéro de téléphone valide.');
  const result=await callMemberService({action:'member_login',phone,pin:pass});if(!result.session||!result.member)throw new Error('Connexion membre incomplète.');
  const {error:se}=await sb.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});if(se)throw se;
  const m={id:result.member.id,name:result.member.full_name,phone:result.member.phone};db.transactions=(result.transactions||[]).map(mapTx);activeMember=m;openMember(m);
