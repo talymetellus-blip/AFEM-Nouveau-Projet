@@ -91,7 +91,86 @@ td{color:#263a2f;font-weight:550}
 <section id="members" class="page hidden"><h1>👥 Membres</h1><p class="lead">Créer des comptes membres synchronisés sur Supabase avec un PIN sécurisé à 4 chiffres.</p>
 <div class="panel"><h2>➕ Ajouter un membre</h2><form id="memberForm" class="row"><div class="field"><label>Nom complet</label><input id="newName" required></div><div class="field"><label>Téléphone</label><input id="newPhone" required></div><div class="field"><label>PIN (4 chiffres)</label><input id="newPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><button class="btn">Créer le membre</button></form></div>
 <div class="panel"><h2>📋 Liste des membres</h2><div class="field"><input id="searchMember" placeholder="Rechercher par nom ou téléphone"></div><div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Épargne</th><th>Statut</th><th>Action</th></tr></thead><tbody id="memberRows"></tbody></table></div></div></section>
-<section id="operations" class="page hidden"><h1>💳 Opérations financières</h1><div class="panel"><h2>Nouvelle opération</h2><form id="txForm"><div class="row"><div class="field"><label>Membre</label><select id="txMember" required><option value="">Choisir</option></select></div><div class="field"><label>Type</label><select id="txType"><option>Dépôt</option><option>Crédit</option><option>Remboursement</option><option>Retrait</option></select></div><div class="field"><label>Montant (gourdes)</label><input id="txAmount" type="number" min=".01" step=".01" required></div></div><div class="row" id="loanFields"><div class="field"><label>Taux d'intérêt (%)</label><select id="rate"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div></div><div class="row hidden" id="repayFields"><div class="field"><label>Capital</label><input id="principal" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Intérêts</label><input id="interest" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Pénalité</label><input id="penalty" type="number" min="0" step=".01" value="0"></div></div><div class="field"><label>Note</label><input id="txNote"></div><button class="btn">Enregistrer l'opération</button></form></div>
+<section id="rules" class="page hidden">
+<h1>📜 Règleman AFEM</h1>
+<p class="lead">Application Financière d’Économie Moderne</p>
+
+<div class="panel">
+<h2>1. Ouvèti kont</h2>
+<p>Chak nouvo manm dwe fè yon premye depo 500 G oswa 1 000 G, selon kalite kont li chwazi.</p>
+</div>
+
+<div class="panel">
+<h2>2. Ekonomi chak semèn</h2>
+<p>Chak manm dwe fè ekonomi chak semèn, kit li gen kredi kit li pa genyen. Kantite lajan an fikse lè manm nan ouvri kont li, selon kalite kont li. Ekonomi sa yo se lajan manm nan, se pa enterè.</p>
+</div>
+
+<div class="panel">
+<h2>3. Kondisyon pou jwenn kredi</h2>
+<p>Manm nan dwe genyen ekonomi ki sèvi kòm garanti pou kredi a. Pa egzanp, pou yon kredi 100 000 G, garanti ekonomi an dwe 100 000 G. Administrasyon an dwe verifye epi apwouve demann lan.</p>
+</div>
+
+<div class="panel">
+<h2>4. Yon sèl kredi aktif</h2>
+<p>Yon manm pa kapab genyen plis pase yon kredi aktif an menm tan. Li dwe fin remèt kredi li genyen an anvan li mande yon lòt.</p>
+</div>
+
+<div class="panel">
+<h2>5. Peman enterè</h2>
+<p>Enterè kredi a dwe peye chak mwa. To enterè a dwe kominike bay manm nan lè kredi a ap apwouve.</p>
+</div>
+
+<div class="panel">
+<h2>6. Penalite pou reta</h2>
+<p>Si manm nan anreta sou enterè li dwe peye a, penalite a se 5% sou enterè ki poko peye a pou chak semèn reta. Penalite a pa kalkile sou kapital kredi a.</p>
+<p><b>Egzanp:</b> Si enterè ki poko peye a se 4 000 G, penalite a se 200 G pa semèn. Pou 2 semèn, se 400 G; pou 3 semèn, se 600 G.</p>
+</div>
+
+<div class="panel">
+<h2>7. Ogmantasyon limit kredi</h2>
+<p>Manm ki fè ekonomi regilyèman epi ki remèt kredi yo alè kapab mande ogmantasyon limit kredi. Se administrasyon an ki pran desizyon an.</p>
+</div>
+
+<div class="panel">
+<h2>8. Retrè ekonomi</h2>
+<p>Manm nan dwe soumèt demann retrè li bay administrasyon an. Administrasyon an verifye balans lan ak kondisyon kredi yo anvan li apwouve retrè a.</p>
+</div>
+
+<div class="panel">
+<h2>9. Kès sekou</h2>
+<p>Kès sekou a separe ak ekonomi manm yo ak kès administrasyon an. Lajan sa yo dwe sèvi pou objektif sekou AFEM fikse yo.</p>
+</div>
+
+<div class="panel">
+<h2>10. Disiplin</h2>
+<p>Si yon manm pa respekte règleman yo, administrasyon an kapab bay avi, mande eksplikasyon, bay avètisman, sispann oswa mete manm nan deyò selon gravite sitiyasyon an. Dèt manm nan dwe toujou regle.</p>
+</div>
+
+<div class="panel">
+<h2>11. Dwa manm yo</h2>
+<p>Chak manm gen dwa konnen balans li, konsilte istwa operasyon li, jwenn enfòmasyon sou kont li, epi fè demann oswa plent bay administrasyon an.</p>
+</div>
+
+<div class="panel">
+<h2>12. Validasyon operasyon</h2>
+<p>Tout operasyon finansye dwe pase nan verifikasyon ak validasyon administrasyon an anvan yo antre nan kont manm nan.</p>
+</div>
+
+<div class="panel">
+<h2>13. Konfidansyalite</h2>
+<p>Enfòmasyon ak operasyon chak manm dwe rete prive. AFEM dwe konsève tras operasyon yo pou verifikasyon.</p>
+</div>
+
+<div class="panel">
+<h2>14. Chanjman règleman</h2>
+<p>AFEM kapab modifye règleman yo. Nenpòt chanjman dwe kominike bay manm yo.</p>
+</div>
+
+<div class="panel">
+<h2>15. Akseptasyon</h2>
+<p>Lè yon moun vin manm AFEM, li dwe pran konesans règleman sa yo epi respekte yo.</p>
+</div>
+</section> <section id="operations" class="page hidden"><h1>💳 Opérations financières</h1><div class="panel"><h2>Nouvelle opération</h2><form id="txForm"><div class="row"><div class="field"><label>Membre</label><select id="txMember" required><option value="">Choisir</option></select></div><div class="field"><label>Type</label><select id="txType"><option>Dépôt</option><option>Crédit</option><option>Remboursement</option><option>Retrait</option></select></div><div class="field"><label>Montant (gourdes)</label><input id="txAmount" type="number" min=".01" step=".01" required></div></div><div class="row" id="loanFields"><div class="field"><label>Taux d'intérêt (%)</label><select id="rate"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div></div><div class="row hidden" id="repayFields"><div class="field"><label>Capital</label><input id="principal" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Intérêts</label><input id="interest" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Pénalité</label><input id="penalty" type="number" min="0" step=".01" value="0"></div></div><div class="field"><label>Note</label><input id="txNote"></div><button class="btn">Enregistrer l'opération</button></form></div>
   <div class="panel">
   <h2>📋 Historique des opérations</h2>
   <div class="tablewrap">
