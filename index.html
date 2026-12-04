@@ -175,7 +175,7 @@ function fundBal(k){return db.funds.filter(f=>f.kind===k).reduce((s,f)=>s+(f.dir
 function activeTx(){return db.transactions.filter(t=>t.status!=='rejected'&&!t.cancelled)}
 function operationBadge(type){const styles={'Dépôt':['💰','op-depot'],'Crédit':['🤝','op-credit'],'Remboursement':['↩️','op-remboursement'],'Retrait':['💸','op-retrait']};const item=styles[type]||['📄',''];return `<span class="op-badge ${item[1]}">${item[0]} ${safe(type)}</span>`;}
 function showError(msg){$('loginError').textContent=msg;$('loginError').classList.remove('hidden')}
-     function choose(r) {
+ function choose(r) {
   role = r;
 
   $('adminRole').classList.toggle('active', r === 'admin');
@@ -194,7 +194,8 @@ function showError(msg){$('loginError').textContent=msg;$('loginError').classLis
     r === 'admin' ? 'Connexion administrateur' : 'Entrer dans mon espace';
 
   $('loginError').classList.add('hidden');
-} 
+}
+   
  $('adminRole').onclick=()=>choose('admin');
 $('memberRole').onclick=()=>choose('member');
 async function loadAdminData(){
