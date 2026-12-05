@@ -1,5 +1,5 @@
-
-const CACHE_NAME = 'afem-shell-v3';
+ 
+const CACHE_NAME = 'afem-shell-v4';
 
 const APP_SHELL = [
   './',
@@ -33,7 +33,7 @@ self.addEventListener('install', (event) => {
         await cache.put(SUPABASE_LIBRARY, response);
       }
     } catch (error) {
-      // Bibliyotèk la ap disponib nan cache si li te deja telechaje.
+      // Bibliyotèk la ka rete nan cache.
     }
 
     await self.skipWaiting();
@@ -56,6 +56,75 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// Resevwa notifikasyon Web Push
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let data = {};
+
+    try {
+      data = event.data ? event.data.json() : {};
+    } catch (error) {
+      data = {
+        body: event.data ? event.data.text() : 'Ou gen yon nouvo mesaj.'
+      };
+    }
+
+    const title = data.title || 'AFEM — Nouvo mesaj';
+
+    const options = {
+      body: data.body || 'Ou resevwa yon nouvo mesaj.',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      data: {
+        url: data.url || './'
+      },
+      vibrate: [200, 100, 200],
+      tag: data.tag || 'afem-message',
+      renotify: true
+    };
+
+    await self.registration.showNotification(title, options);
+  })());
+});
+
+// Lè moun nan peze notifikasyon an
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  event.waitUntil((async () => {
+    const target = new URL(
+      event.notification.data?.url || './',
+      self.location.origin
+    );
+
+    if (target.origin !== self.location.origin) {
+      return;
+    }
+
+    const windows = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    });
+
+    for (const client of windows) {
+      if ('focus' in client) {
+        await client.focus();
+
+        if ('navigate' in client) {
+          await client.navigate(target.href);
+        }
+
+        return;
+      }
+    }
+
+    if (self.clients.openWindow) {
+      await self.clients.openWindow(target.href);
+    }
+  })());
+});
+
+// Sistèm offline AFEM
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
@@ -94,4 +163,3 @@ self.addEventListener('fetch', (event) => {
     }
   })());
 });
- 
