@@ -389,6 +389,7 @@ function openMember(m) {
   $('memberSavings').textContent = money(balance(m.id)) + ' G';
 
   renderMemberHistory();
+ loadMemberMessages();
 }
 
 $('memberHistoryNav').onclick = e => {
