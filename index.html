@@ -634,7 +634,128 @@ window.addEventListener('online', afemSyncPending);
 
 choose('admin');
 $('txType').onchange();
+/* AFEM - MESSAGERIE MEMBRES / ADMIN */
 
+async function loadMemberMessages() {
+  if (!activeMember) return;
+
+  const box = $('memberMessages');
+  box.textContent = 'Chargement...';
+
+  const { data, error } = await sb.from('member_messages')
+    .select('id,member_id,sender_role,message,created_at')
+    .eq('member_id', activeMember.id)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    box.textContent = 'Erreur : ' + error.message;
+    return;
+  }
+
+  box.innerHTML = data.length ? data.map(m => `
+    <div class="panel">
+      <b>${m.sender_role === 'admin' ? 'Administration AFEM' : 'Vous'}</b>
+      <small>${safe(new Date(m.created_at).toLocaleString('fr-FR'))}</small>
+      <p>${safe(m.message)}</p>
+    </div>
+  `).join('') : '<p>Aucun message.</p>';
+}
+
+$('memberMessageForm').onsubmit = async e => {
+  e.preventDefault();
+
+  if (!activeMember) return alert('Reconnectez-vous.');
+
+  const message = $('memberMessageText').value.trim();
+  if (!message) return;
+
+  const button = $('memberMessageSend');
+  button.disabled = true;
+
+  try {
+    const { error } = await sb.from('member_messages').insert({
+      member_id: activeMember.id,
+      sender_role: 'member',
+      message
+    });
+
+    if (error) throw error;
+
+    $('memberMessageText').value = '';
+    await loadMemberMessages();
+    alert('Message envoyé à AFEM.');
+  } catch (err) {
+    alert('Erreur : ' + err.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+async function loadAdminMessages() {
+  const box = $('adminMessages');
+  box.textContent = 'Chargement des messages...';
+
+  try {
+    const { data, error } = await sb.from('member_messages')
+      .select('id,member_id,sender_role,message,created_at')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    box.innerHTML = data.length ? data.map(m => {
+      const member = db.members.find(x => x.id === m.member_id);
+
+      return `
+        <div class="panel">
+          <b>${safe(member?.name || 'Membre')}</b>
+          <small>${safe(member?.phone || '')} · ${safe(new Date(m.created_at).toLocaleString('fr-FR'))}</small>
+          <p><b>${m.sender_role === 'admin' ? 'Réponse AFEM :' : 'Message du membre :'}</b></p>
+          <p>${safe(m.message)}</p>
+
+          ${m.sender_role === 'member' ? `
+            <form class="adminReplyForm" data-member-id="${safe(m.member_id)}">
+              <textarea name="reply" rows="2" placeholder="Écrire une réponse..." required></textarea>
+              <button type="submit">Envoyer la réponse</button>
+            </form>
+          ` : ''}
+        </div>
+      `;
+    }).join('') : '<p>Aucun message reçu.</p>';
+
+  } catch (err) {
+    box.textContent = 'Erreur : ' + err.message;
+  }
+}
+
+$('adminMessages').addEventListener('submit', async e => {
+  const form = e.target.closest('.adminReplyForm');
+  if (!form) return;
+
+  e.preventDefault();
+
+  const message = form.elements.reply.value.trim();
+  const memberId = form.dataset.memberId;
+  if (!message || !memberId) return;
+
+  const button = form.querySelector('button');
+  button.disabled = true;
+
+  try {
+    const { error } = await sb.from('member_messages').insert({
+      member_id: memberId,
+      sender_role: 'admin',
+      message
+    });
+
+    if (error) throw error;
+
+    await loadAdminMessages();
+    alert('Réponse envoyée au membre.');
+  } catch (err) {
+    alert('Erreur : ' + err.message);
+    button.disabled = false;
+  }
+});
 </script>
 
 <script>
