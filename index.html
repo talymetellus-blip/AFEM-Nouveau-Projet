@@ -759,6 +759,88 @@ $('adminMessages').addEventListener('submit', async e => {
     alert('Erreur : ' + err.message);
     button.disabled = false;
   }
+});/* AFEM - NOTIFICATIONS */
+
+async function refreshNotificationCount() {
+  const badge = $('notificationCount');
+  if (!badge || !sessionUser) return;
+
+  try {
+    let query = sb.from('member_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_read', false);
+
+    if (role === 'admin') {
+      query = query.eq('sender_role', 'member');
+    } else {
+      if (!activeMember) return;
+      query = query
+        .eq('sender_role', 'admin')
+        .eq('member_id', activeMember.id);
+    }
+
+    const { count, error } = await query;
+    if (error) throw error;
+
+    badge.textContent = count || 0;
+    $('notificationBell').title =
+      (count || 0) + ' mesaj ki poko li';
+  } catch (err) {
+    console.error('AFEM notification:', err);
+  }
+}
+
+async function openNotifications() {
+  if (!sessionUser) return;
+
+  try {
+    let query = sb.from('member_messages')
+      .select('id,member_id,sender_role,message,created_at')
+      .eq('is_read', false)
+      .order('created_at', { ascending: false });
+
+    if (role === 'admin') {
+      query = query.eq('sender_role', 'member');
+    } else {
+      if (!activeMember) return;
+      query = query
+        .eq('sender_role', 'admin')
+        .eq('member_id', activeMember.id);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      alert('Ou pa gen nouvo mesaj.');
+      await refreshNotificationCount();
+      return;
+    }
+
+    const messageText = data.map(m =>
+      new Date(m.created_at).toLocaleString('fr-FR') +
+      '\n' + m.message
+    ).join('\n\n----------------\n\n');
+
+    alert('NOUVO MESAJ AFEM (' + data.length + ')\n\n' + messageText);
+
+    const rpcName = role === 'admin'
+      ? 'afem_admin_mark_messages_read'
+      : 'afem_mark_member_messages_read';
+
+    const { error: readError } = await sb.rpc(rpcName);
+    if (readError) throw readError;
+
+    await refreshNotificationCount();
+
+  } catch (err) {
+    alert('Erè notifikasyon: ' + err.message);
+  }
+}
+
+window.addEventListener('focus', refreshNotificationCount);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshNotificationCount();
 });
 </script>
 
