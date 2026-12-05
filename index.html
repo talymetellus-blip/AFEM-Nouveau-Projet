@@ -340,8 +340,7 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true
  }
  $('loginPass').value='';
  }catch(err){showError(err.message||'Connexion impossible. Vérifiez Internet et vos identifiants.');}finally{$('loginBtn').disabled=false;}};
-function openAdmin(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.remove('hidden');$('memberMain').classList.add('hidden');$('who').textContent='ADMIN CONNECTÉ · SUPABASE';render();}
-           let memberHistoryCategory = 'all';
+  function openAdmin(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.remove('hidden');$('memberMain').classList.add('hidden');$('who').textContent='ADMIN CONNECTÉ · SUPABASE';render();refreshNotificationCount();}  let memberHistoryCategory = 'all';
 
 function renderMemberHistory() {
   if (!activeMember) return;
@@ -763,8 +762,7 @@ $('adminMessages').addEventListener('submit', async e => {
 
 async function refreshNotificationCount() {
   const badge = $('notificationCount');
-  if (!badge || !sessionUser) return;
-
+   if (!badge || (role === 'admin' ? !sessionUser : !activeMember)) return;
   try {
     let query = sb.from('member_messages')
       .select('id', { count: 'exact', head: true })
