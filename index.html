@@ -195,6 +195,11 @@ td{color:#263a2f;font-weight:550}
 <section id="settings" class="page hidden"><h1>⚙️ Paramètres</h1><div class="panel"><h2>Connexion Supabase</h2><p class="lead">Projet AFEM connecté au cloud. Les données existantes ne sont pas remplacées. Les accès restent protégés par Supabase Auth et les règles RLS. La suppression des données cloud n’est pas proposée dans cette version, afin de protéger l’historique financier.</p><button class="btn light" id="exportBtn2">Exporter une sauvegarde JSON</button></div></section>
 <div class="footer">AFEM — Économie collective au service de l’avenir.</div>
 </main>
+ <section id="messages" class="page hidden">
+  <h1>✉️ Messages des membres</h1>
+  <button type="button" onclick="loadAdminMessages()">Actualiser</button>
+  <div id="adminMessages"></div>
+</section>
  <section id="memberMain" class="hidden" style="max-width:900px;margin:20px auto;padding:12px">
  <div class="panel">
 <h2>📜 Règleman AFEM</h2>
@@ -220,7 +225,15 @@ td{color:#263a2f;font-weight:550}
     <div class="value" id="memberSavings">0,00 G</div>
   </div>
 
-  <div class="panel">
+ <div class="panel">
+  <h2>✉️ Écrire à l’administration AFEM</h2>
+  <form id="memberMessageForm">
+    <textarea id="memberMessageText" rows="3"
+      placeholder="Écrivez votre message ici..." required></textarea>
+    <button type="submit" id="memberMessageSend">Envoyer le message</button>
+  </form>
+  <div id="memberMessages"></div>
+</div> <div class="panel">
     <h2>📚 Mon historique personnel</h2>
 
     <div class="nav" id="memberHistoryNav">
