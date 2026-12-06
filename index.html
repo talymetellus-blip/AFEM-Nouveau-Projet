@@ -675,24 +675,40 @@ $('memberMessageForm').onsubmit = async e => {
   const button = $('memberMessageSend');
   button.disabled = true;
 
-  try {
-    const { error } = await sb.from('member_messages').insert({
-      member_id: activeMember.id,
-      sender_role: 'member',
-      message
-    });
+   
+try {
+    const { data: savedMessage, error } = await sb
+      .from('member_messages')
+      .insert({
+        member_id: activeMember.id,
+        sender_role: 'member',
+        message
+      })
+      .select('id')
+      .single();
 
     if (error) throw error;
+
+    try {
+      const { error: pushError } = await sb.functions.invoke('afem-push-', {
+        body: { message_id: savedMessage.id }
+      });
+      if (pushError) console.error('AFEM push:', pushError);
+    } catch (pushError) {
+      console.error('AFEM push:', pushError);
+    }
 
     $('memberMessageText').value = '';
     await loadMemberMessages();
     alert('Message envoyé à AFEM.');
+
   } catch (err) {
     alert('Erreur : ' + err.message);
   } finally {
     button.disabled = false;
   }
 };
+
 
 async function loadAdminMessages() {
   const box = $('adminMessages');
