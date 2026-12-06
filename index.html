@@ -790,83 +790,89 @@ $('adminMessages').addEventListener('submit', async e => {
     button.disabled = false;
   }
 });
+ 
 
- /* AFEM - NOTIFICATIONS */
+/* AFEM - ACTIVATION DES NOTIFICATIONS PUSH */
 
-async function refreshNotificationCount() {
-  const badge = $('notificationCount');
-   if (!badge || (role === 'admin' ? !sessionUser : !activeMember)) return;
-  try {
-    let query = sb.from('member_messages')
-      .select('id', { count: 'exact', head: true })
-      .eq('is_read', false);
+const AFEM_VAPID_PUBLIC_KEY = 'BO9IJxl-F24KrxYnp2a2D935FMMTg1xbsex7Arn0th8fCfnWTN6c5W9tsoX8P5AuiThMymbtMnPeXRWEYWDkSvE';
 
-    if (role === 'admin') {
-      query = query.eq('sender_role', 'member');
-    } else {
-      if (!activeMember) return;
-      query = query
-        .eq('sender_role', 'admin')
-        .eq('member_id', activeMember.id);
-    }
-
-    const { count, error } = await query;
-    if (error) throw error;
-
-    badge.textContent = count || 0;
-    $('notificationBell').title =
-      (count || 0) + ' mesaj ki poko li';
-  } catch (err) {
-    console.error('AFEM notification:', err);
-  }
+function afemVapidKey(value) {
+  const padding = '='.repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+  return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
 }
 
-async function openNotifications() {
-  if (!sessionUser) return;
+const activatePushButton = $('activatePush');
 
-  try {
-    let query = sb.from('member_messages')
-      .select('id,member_id,sender_role,message,created_at')
-      .eq('is_read', false)
-      .order('created_at', { ascending: false });
+if (activatePushButton) {
+  activatePushButton.onclick = async () => {
+    activatePushButton.disabled = true;
 
-    if (role === 'admin') {
-      query = query.eq('sender_role', 'member');
-    } else {
-      if (!activeMember) return;
-      query = query
-        .eq('sender_role', 'admin')
-        .eq('member_id', activeMember.id);
+    try {
+      if (!('serviceWorker' in navigator) ||
+          !('PushManager' in window) ||
+          !('Notification' in window)) {
+        throw new Error('Navigatè sa a pa sipòte notifikasyon push.');
+      }
+
+      const permission = await Notification.requestPermission();
+
+      if (permission !== 'granted') {
+        throw new Error('Ou dwe otorize notifikasyon AFEM yo.');
+      }
+
+      const { data: { user }, error: userError } = await sb.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error('Reconnectez-vous à votre compte AFEM.');
+      }
+
+      sessionUser = user;
+
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: afemVapidKey(AFEM_VAPID_PUBLIC_KEY)
+        });
+      }
+
+      const keys = subscription.toJSON().keys;
+
+      if (!keys || !keys.p256dh || !keys.auth) {
+        throw new Error('Kle notifikasyon yo pa disponib.');
+      }
+
+      const { data: existing, error: checkError } = await sb
+        .from('push_subscriptions')
+        .select('id')
+        .eq('endpoint', subscription.endpoint)
+        .maybeSingle();
+
+      if (checkError) throw checkError;
+
+      if (!existing) {
+        const { error: insertError } = await sb
+          .from('push_subscriptions')
+          .insert({
+            user_id: user.id,
+            endpoint: subscription.endpoint,
+            p256dh: keys.p256dh,
+            auth: keys.auth
+          });
+
+        if (insertError) throw insertError;
+      }
+
+      alert('Notifikasyon AFEM aktive sou telefòn sa a.');
+    } catch (err) {
+      alert('Aktivasyon echwe: ' + (err.message || err));
+    } finally {
+      activatePushButton.disabled = false;
     }
-
-    const { data, error } = await query;
-    if (error) throw error;
-
-    if (!data || data.length === 0) {
-      alert('Ou pa gen nouvo mesaj.');
-      await refreshNotificationCount();
-      return;
-    }
-
-    const messageText = data.map(m =>
-      new Date(m.created_at).toLocaleString('fr-FR') +
-      '\n' + m.message
-    ).join('\n\n----------------\n\n');
-
-    alert('NOUVO MESAJ AFEM (' + data.length + ')\n\n' + messageText);
-
-    const rpcName = role === 'admin'
-      ? 'afem_admin_mark_messages_read'
-      : 'afem_mark_member_messages_read';
-
-    const { error: readError } = await sb.rpc(rpcName);
-    if (readError) throw readError;
-
-    await refreshNotificationCount();
-
-  } catch (err) {
-    alert('Erè notifikasyon: ' + err.message);
-  }
+  };
 }
 
 window.addEventListener('focus', refreshNotificationCount);
