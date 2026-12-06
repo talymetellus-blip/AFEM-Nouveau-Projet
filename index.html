@@ -761,21 +761,37 @@ $('adminMessages').addEventListener('submit', async e => {
   button.disabled = true;
 
   try {
-    const { error } = await sb.from('member_messages').insert({
-      member_id: memberId,
-      sender_role: 'admin',
-      message
-    });
+    const { data: savedMessage, error } = await sb
+      .from('member_messages')
+      .insert({
+        member_id: memberId,
+        sender_role: 'admin',
+        message
+      })
+      .select('id')
+      .single();
 
     if (error) throw error;
 
+    const { error: pushError } = await sb.functions.invoke('afem-push-', {
+      body: { message_id: savedMessage.id }
+    });
+
+    if (pushError) {
+      console.error('AFEM push:', pushError);
+    }
+
     await loadAdminMessages();
     alert('Réponse envoyée au membre.');
+
   } catch (err) {
     alert('Erreur : ' + err.message);
+  } finally {
     button.disabled = false;
   }
-});/* AFEM - NOTIFICATIONS */
+});
+
+ /* AFEM - NOTIFICATIONS */
 
 async function refreshNotificationCount() {
   const badge = $('notificationCount');
