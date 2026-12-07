@@ -275,7 +275,145 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true
  }
  $('loginPass').value='';
  }catch(err){showError(err.message||'Connexion impossible. Vérifiez Internet et vos identifiants.');}finally{$('loginBtn').disabled=false;}};
-  function openAdmin(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.remove('hidden');$('memberMain').classList.add('hidden');$('who').textContent='ADMIN CONNECTÉ · SUPABASE';render();refreshNotificationCount();}  let memberHistoryCategory = 'all';
+ 
+async function loadAdminRules(){
+  const box=$('adminRulesList');
+  if(!box)return;
+
+  box.innerHTML='<p>Chajman règleman yo...</p>';
+
+  const {data:rules,error}=await sb
+    .from('afem_rules')
+    .select('*')
+    .order('sort_order',{ascending:true});
+
+  if(error){
+    box.innerHTML='<p>Erè: '+safe(error.message)+'</p>';
+    return;
+  }
+
+  if(!rules||!rules.length){
+    box.innerHTML='<p>Pa gen règleman ki anrejistre.</p>';
+    return;
+  }
+
+  box.innerHTML=rules.map((r,i)=>`
+    <div class="panel" data-rule-id="${safe(r.id)}">
+      <h3>Règleman ${i+1}</h3>
+      <div class="field">
+        <label>Tit</label>
+        <input data-rule-title value="${safe(r.title)}">
+      </div>
+      <div class="field">
+        <label>Kontni</label>
+        <textarea data-rule-body rows="4">${safe(r.body)}</textarea>
+      </div>
+      <button class="btn" type="button" data-action="save">💾 Anrejistre</button>
+      <button class="btn" type="button" data-action="up">⬆️ Monte</button>
+      <button class="btn" type="button" data-action="down">⬇️ Desann</button>
+      <button class="btn" type="button" data-action="delete">🗑️ Efase</button>
+    </div>
+  `).join('');
+
+  box.onclick=async function(e){
+    const btn=e.target.closest('button[data-action]');
+    if(!btn)return;
+
+    const card=btn.closest('[data-rule-id]');
+    const id=card.dataset.ruleId;
+    const action=btn.dataset.action;
+    btn.disabled=true;
+
+    try{
+      if(action==='save'){
+        const title=card.querySelector('[data-rule-title]').value.trim();
+        const body=card.querySelector('[data-rule-body]').value.trim();
+        if(!title||!body)throw new Error('Ranpli tit ak kontni an.');
+
+        const {data:{user}}=await sb.auth.getUser();
+        const {error}=await sb.from('afem_rules').update({
+          title,body,updated_at:new Date().toISOString(),
+          updated_by:user?.id||null
+        }).eq('id',id);
+        if(error)throw error;
+        alert('Règleman an anrejistre.');
+      }
+
+      if(action==='delete'){
+        if(!confirm('Èske ou vle efase règleman sa a?'))return;
+        const {error}=await sb.from('afem_rules').delete().eq('id',id);
+        if(error)throw error;
+      }
+
+      if(action==='up'||action==='down'){
+        const {data:rows,error}=await sb.from('afem_rules')
+          .select('id,sort_order').order('sort_order',{ascending:true});
+        if(error)throw error;
+
+        const index=rows.findIndex(r=>r.id===id);
+        const otherIndex=action==='up'?index-1:index+1;
+        if(otherIndex<0||otherIndex>=rows.length)return;
+
+        const a=rows[index],b=rows[otherIndex];
+        const first=await sb.from('afem_rules')
+          .update({sort_order:b.sort_order}).eq('id',a.id);
+        if(first.error)throw first.error;
+
+        const second=await sb.from('afem_rules')
+          .update({sort_order:a.sort_order}).eq('id',b.id);
+        if(second.error)throw second.error;
+      }
+
+      await loadAdminRules();
+    }catch(err){
+      alert('Operasyon echwe: '+(err.message||'Erè'));
+      btn.disabled=false;
+    }
+  };
+}
+
+async function addAfemRule(){
+  const title=$('newRuleTitle').value.trim();
+  const body=$('newRuleBody').value.trim();
+
+  if(!title||!body){
+    alert('Tanpri ranpli tit ak kontni règleman an.');
+    return;
+  }
+
+  const {data:rows,error:readError}=await sb
+    .from('afem_rules').select('sort_order')
+    .order('sort_order',{ascending:false}).limit(1);
+
+  if(readError){
+    alert('Erè: '+readError.message);
+    return;
+  }
+
+  const {data:{user}}=await sb.auth.getUser();
+  const newId=crypto.randomUUID
+    ?crypto.randomUUID()
+    :'rule-'+Date.now();
+
+  const {error}=await sb.from('afem_rules').insert({
+    id:newId,
+    title,
+    body,
+    sort_order:(rows?.[0]?.sort_order||0)+10,
+    updated_by:user?.id||null
+  });
+
+  if(error){
+    alert('Règleman an pa ajoute: '+error.message);
+    return;
+  }
+
+  $('newRuleTitle').value='';
+  $('newRuleBody').value='';
+  await loadAdminRules();
+  alert('Nouvo règleman an ajoute.');
+}
+ function openAdmin(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.remove('hidden');$('memberMain').classList.add('hidden');$('who').textContent='ADMIN CONNECTÉ · SUPABASE';render();refreshNotificationCount();}  let memberHistoryCategory = 'all';
 
 function renderMemberHistory() {
   if (!activeMember) return;
