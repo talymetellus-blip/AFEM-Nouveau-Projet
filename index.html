@@ -259,7 +259,7 @@ async function loadAdminData(){
  db.cash=(cr.data||[]).map(c=>({id:c.id,direction:c.operation,amount:Number(c.amount),date:dateLabel(c.operation_date),note:c.note||''}));
  db.funds=(fr.data||[]).map(f=>({id:f.id,kind:f.fund_type,direction:f.direction,amount:Number(f.amount),date:dateLabel(f.operation_date),note:f.note||''}));
  db.openingCash=Number(sr.data?.opening_cash||0);db.rate=Number(sr.data?.loan_rate||4);
- $('rate').value=String(db.rate);
+  if($('rate')) $('rate').value=String(db.rate);
  render();
 }
 async function callMemberService(body){const {data:{session}}=await sb.auth.getSession();const headers={'Content-Type':'application/json','apikey':SUPABASE_KEY};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;const r=await fetch(EDGE_URL,{method:'POST',headers,body:JSON.stringify(body)});const data=await r.json().catch(()=>({error:'Réponse serveur invalide'}));if(!r.ok||data.error)throw new Error(data.error||'Erreur du service membres');return data;}
