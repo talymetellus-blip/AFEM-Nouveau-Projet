@@ -412,8 +412,7 @@ async function addAfemRule(){
   $('newRuleBody').value='';
   await loadAdminRules();
   alert('Nouvo règleman an ajoute.');
-}
- function openAdmin(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.remove('hidden');$('memberMain').classList.add('hidden');$('who').textContent='ADMIN CONNECTÉ · SUPABASE';render();refreshNotificationCount();}  let memberHistoryCategory = 'all';
+ }   function openAdmin(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.remove('hidden');$('memberMain').classList.add('hidden');$('who').textContent='ADMIN CONNECTÉ · SUPABASE';render();refreshNotificationCount();loadAdminRules().catch(e=>console.error('AFEM rules:',e));}  let memberHistoryCategory = 'all';
 
 function renderMemberHistory() {
   if (!activeMember) return;
