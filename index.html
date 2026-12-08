@@ -54,19 +54,145 @@ td{color:#263a2f;font-weight:550}
 </head>
 <body>
 <section id="loginGate" class="login-gate">
- <div class="login-card">
-  <div class="login-logo"><img src="./icon-192.png" alt="AFEM" style="width:100%;height:100%;object-fit:contain;border-radius:12px;"></div><h1>AFEM</h1><p class="lead">Application Financière d’Économie Moderne</p>
-  <h2>Choisir votre espace</h2>
-  <div class="role-choice"><button id="adminRole" class="active" type="button">👑 Administrateur</button><button id="memberRole" type="button">👤 Espace membre</button></div>
-  <form id="loginForm">
-   <div class="field" id="adminEmailWrap"><label>E-mail administrateur</label><input id="adminEmail" type="email" autocomplete="username" required placeholder="Votre e-mail administrateur"></div>
-   <div class="field hidden" id="phoneWrap"><label>Téléphone du membre</label><input id="loginPhone" inputmode="tel" placeholder="Téléphone"></div>
-   <div class="field"><label id="passLabel">Mot de passe administrateur</label><input id="loginPass" type="password" required autocomplete="current-password" placeholder="Mot de passe / PIN à 4 chiffres"></div>
-   <button class="btn" id="loginBtn" style="width:100%">Entrer comme administrateur</button><div id="loginError" class="error hidden"></div>
-  </form>
-  <div class="notice" style="margin-top:14px;margin-bottom:0">Connexion sécurisée AFEM. Les données sont chargées depuis Supabase. Une connexion Internet est nécessaire pour enregistrer et synchroniser les opérations.</div>
- </div>
+ 
+<section id="loginGate" class="login-gate">
+  <div class="login-card">
+
+    <div class="login-logo">
+      <img src="./icon-192.png" alt="AFEM"
+        style="width:100%;height:100%;object-fit:contain;border-radius:12px;">
+    </div>
+
+    <h1>AFEM</h1>
+    <p class="lead">Application Financière d’Économie Moderne</p>
+
+    <h2>Choisir votre espace</h2>
+
+    <div class="role-choice">
+      <button id="adminRole" class="active" type="button">
+        👑 Administrateur
+      </button>
+      <button id="memberRole" type="button">
+        👤 Espace membre
+      </button>
+      <button id="publicRole" type="button">
+        📖 Découvrir AFEM
+      </button>
+    </div>
+
+    <form id="loginForm">
+
+      <div class="field" id="adminEmailWrap">
+        <label>E-mail administrateur</label>
+        <input id="adminEmail" type="email"
+          autocomplete="username" required
+          placeholder="Votre e-mail administrateur">
+      </div>
+
+      <div class="field hidden" id="phoneWrap">
+        <label>Téléphone du membre</label>
+        <input id="loginPhone" inputmode="tel"
+          placeholder="Téléphone">
+      </div>
+
+      <div class="field">
+        <label id="passLabel">Mot de passe administrateur</label>
+        <input id="loginPass" type="password" required
+          autocomplete="current-password"
+          placeholder="Mot de passe / PIN à 4 chiffres">
+      </div>
+
+      <button class="btn" id="loginBtn" style="width:100%">
+        Entrer comme administrateur
+      </button>
+
+      <div id="loginError" class="error hidden"></div>
+    </form>
+
+    <div id="publicPanel" class="hidden">
+
+      <h2>Bienvenue chez AFEM</h2>
+
+      <p>
+        Découvrez AFEM et consultez notre règlement
+        avant de devenir membre.
+      </p>
+
+      <button class="btn" id="readRulesBtn"
+        type="button" style="width:100%">
+        📖 Lire le règlement AFEM
+      </button>
+
+      <button class="btn" id="registerBtn"
+        type="button" style="width:100%;margin-top:10px">
+        📝 Créer mon compte
+      </button>
+
+      <div id="publicRules" class="hidden"></div>
+
+      <form id="publicRegisterForm" class="hidden">
+
+        <h3>Créer mon compte AFEM</h3>
+
+        <div class="field">
+          <label>Nom complet</label>
+          <input id="newMemberName" type="text"
+            required placeholder="Votre nom complet">
+        </div>
+
+        <div class="field">
+          <label>Numéro de téléphone</label>
+          <input id="newMemberPhone" type="tel"
+            inputmode="tel" required
+            placeholder="Votre téléphone">
+        </div>
+
+        <div class="field">
+          <label>Créer un PIN de 4 chiffres</label>
+          <input id="newMemberPin" type="password"
+            inputmode="numeric" maxlength="4"
+            pattern="[0-9]{4}" required
+            placeholder="4 chiffres">
+        </div>
+
+        <div class="field">
+          <label>Confirmer le PIN</label>
+          <input id="confirmMemberPin" type="password"
+            inputmode="numeric" maxlength="4"
+            pattern="[0-9]{4}" required
+            placeholder="Confirmer les 4 chiffres">
+        </div>
+
+        <label style="display:flex;gap:8px;align-items:center">
+          <input id="acceptAFEMRules" type="checkbox" required>
+          J'accepte le règlement AFEM
+        </label>
+
+        <button class="btn" id="submitRegistration"
+          type="submit" style="width:100%;margin-top:14px">
+          Créer mon compte
+        </button>
+
+        <div id="registrationMessage" class="error hidden"></div>
+
+      </form>
+
+      <p class="notice">
+        Toute nouvelle inscription doit être validée
+        par l'administrateur avant l'accès à l'espace membre.
+      </p>
+
+    </div>
+
+    <div class="notice" style="margin-top:14px;margin-bottom:0">
+      Connexion sécurisée AFEM. Les données sont chargées
+      depuis Supabase. Une connexion Internet est nécessaire
+      pour enregistrer et synchroniser les opérations.
+    </div>
+
+  </div>
 </section>
+
 <div id="app" class="hidden"> <header>
   <div class="top">
     <div class="logo">
