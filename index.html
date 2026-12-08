@@ -463,7 +463,19 @@ function showError(msg){$('loginError').textContent=msg;$('loginError').classLis
   $('loginError').classList.add('hidden');
 }
 
-$('publicRole').onclick=()=>{
+
+$('adminRole').onclick = () => {
+  $('publicPanel').classList.add('hidden');
+  $('loginForm').classList.remove('hidden');
+  choose('admin');
+};
+
+$('memberRole').onclick = () => {
+  $('publicPanel').classList.add('hidden');
+  $('loginForm').classList.remove('hidden');
+  choose('member');
+};
+ $('publicRole').onclick=()=>{
   $('loginForm').classList.add('hidden');
   $('publicPanel').classList.remove('hidden');
   $('adminRole').classList.remove('active');
