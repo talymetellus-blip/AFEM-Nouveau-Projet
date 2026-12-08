@@ -448,9 +448,26 @@ function showError(msg){$('loginError').textContent=msg;$('loginError').classLis
 
   $('loginError').classList.add('hidden');
 }
-   
- $('adminRole').onclick=()=>choose('admin');
-$('memberRole').onclick=()=>choose('member');
+   $('adminRole').onclick=()=>{
+  $('publicPanel').classList.add('hidden');
+  $('loginForm').classList.remove('hidden');
+  choose('admin');
+};
+
+$('memberRole').onclick=()=>{
+  $('publicPanel').classList.add('hidden');
+  $('loginForm').classList.remove('hidden');
+  choose('member');
+};
+
+$('publicRole').onclick=()=>{
+  $('loginForm').classList.add('hidden');
+  $('publicPanel').classList.remove('hidden');
+  $('adminRole').classList.remove('active');
+  $('memberRole').classList.remove('active');
+  $('publicRole').classList.add('active');
+};
+  
 async function loadAdminData(){
  const [mr,tr,cr,fr,sr]=await Promise.all([
   sb.from('members').select('id,full_name,phone,active,created_at').order('created_at'),
