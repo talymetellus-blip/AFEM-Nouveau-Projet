@@ -574,11 +574,25 @@ async function loadAdminRules(){
   if(!box)return;
 
   box.innerHTML='<p>Chajman règleman yo...</p>';
+let rules = null;
+let error = null;
 
-  const {data:rules,error}=await sb
-    .from('afem_rules')
-    .select('*')
-    .order('sort_order',{ascending:true});
+try {
+  const result = await Promise.race([
+    sb.from('afem_rules')
+      .select('*')
+      .order('sort_order',{ascending:true}),
+    new Promise((_,reject) =>
+      setTimeout(() => reject(new Error('Demann Supabase la pran twòp tan. Verifye koneksyon an.')),12000)
+    )
+  ]);
+
+  rules = result.data;
+  error = result.error;
+} catch (err) {
+  error = err;
+}
+   
   if(error){
     console.error('AFEM LOAD RULES ERROR:', error);
 
