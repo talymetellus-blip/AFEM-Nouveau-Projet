@@ -465,26 +465,58 @@ $('publicRole').onclick=()=>{
   $('memberRole').classList.remove('active');
   $('publicRole').classList.add('active');
 };
+// AFEM - Chaje epi ouvri règleman piblik yo
+async function loadPublicRules() {
+  const box = $('publicRules');
+  if (!box) return;
 
-// AFEM - Ouvri règlement piblik la
-if ($('readRulesBtn') && $('publicRules')) {
-  $('readRulesBtn').onclick = () => {
-    $('publicRules').classList.remove('hidden');
+  box.classList.remove('hidden');
+  box.innerHTML = '<p>Chajman règleman AFEM yo...</p>';
+
+  const { data: rules, error } = await sb
+    .from('afem_rules')
+    .select('title, body')
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    box.innerHTML =
+      '<p>Règlement yo pa ka chaje: ' + safe(error.message) + '</p>';
+    return;
+  }
+
+  if (!rules || rules.length === 0) {
+    box.innerHTML = '<p>Pa gen règleman ki anrejistre.</p>';
+    return;
+  }
+
+  box.innerHTML = rules.map((r, i) => `
+    <div class="panel">
+      <h3>${i + 1}. ${safe(r.title)}</h3>
+      <p style="white-space:pre-wrap">${safe(r.body)}</p>
+    </div>
+  `).join('');
+}
+
+// Bouton pou li règleman yo
+if ($('readRulesBtn')) {
+  $('readRulesBtn').onclick = async () => {
     if ($('publicRegisterForm')) {
       $('publicRegisterForm').classList.add('hidden');
     }
+    await loadPublicRules();
   };
 }
 
-// AFEM - Ouvri fòm enskripsyon an
-if ($('registerBtn') && $('publicRegisterForm')) {
+// Bouton pou kreye kont
+if ($('registerBtn')) {
   $('registerBtn').onclick = () => {
+    $('publicRules').classList.add('hidden');
     $('publicRegisterForm').classList.remove('hidden');
-    if ($('publicRules')) {
-      $('publicRules').classList.add('hidden');
-    }
   };
 }
+
+
+ 
   
 async function loadAdminData(){
  const [mr,tr,cr,fr,sr]=await Promise.all([
