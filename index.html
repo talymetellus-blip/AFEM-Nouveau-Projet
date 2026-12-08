@@ -426,7 +426,7 @@ function fundBal(k){return db.funds.filter(f=>f.kind===k).reduce((s,f)=>s+(f.dir
 function activeTx(){return db.transactions.filter(t=>t.status!=='rejected'&&!t.cancelled)}
 function operationBadge(type){const styles={'Dépôt':['💰','op-depot'],'Crédit':['🤝','op-credit'],'Remboursement':['↩️','op-remboursement'],'Retrait':['💸','op-retrait']};const item=styles[type]||['📄',''];return `<span class="op-badge ${item[1]}">${item[0]} ${safe(type)}</span>`;}
 function showError(msg){$('loginError').textContent=msg;$('loginError').classList.remove('hidden')}
- function choose(r) {
+  function choose(r) {
   role = r;
 
   $('adminRole').classList.toggle('active', r === 'admin');
@@ -438,6 +438,22 @@ function showError(msg){$('loginError').textContent=msg;$('loginError').classLis
   $('adminEmail').required = r === 'admin';
   $('loginPhone').required = r === 'member';
 
+  // Separe koneksyon administratè ak koneksyon manm
+  $('adminEmail').autocomplete = r === 'admin' ? 'username' : 'off';
+  $('loginPass').autocomplete = r === 'admin' ? 'current-password' : 'one-time-code';
+
+  $('loginPass').name = r === 'admin'
+    ? 'afem-admin-password'
+    : 'afem-member-pin';
+
+  $('loginPass').inputMode = r === 'admin' ? 'text' : 'numeric';
+  $('loginPass').maxLength = r === 'admin' ? 128 : 4;
+  $('loginPass').pattern = r === 'admin' ? '' : '[0-9]{4}';
+
+  $('loginPass').placeholder = r === 'admin'
+    ? 'Mot de passe administrateur'
+    : 'PIN membre à 4 chiffres';
+
   $('passLabel').textContent =
     r === 'admin' ? 'Mot de passe administrateur' : 'PIN membre (4 chiffres)';
 
@@ -446,17 +462,6 @@ function showError(msg){$('loginError').textContent=msg;$('loginError').classLis
 
   $('loginError').classList.add('hidden');
 }
-   $('adminRole').onclick=()=>{
-  $('publicPanel').classList.add('hidden');
-  $('loginForm').classList.remove('hidden');
-  choose('admin');
-};
-
-$('memberRole').onclick=()=>{
-  $('publicPanel').classList.add('hidden');
-  $('loginForm').classList.remove('hidden');
-  choose('member');
-};
 
 $('publicRole').onclick=()=>{
   $('loginForm').classList.add('hidden');
