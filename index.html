@@ -467,6 +467,26 @@ $('publicRole').onclick=()=>{
   $('memberRole').classList.remove('active');
   $('publicRole').classList.add('active');
 };
+
+// AFEM - Ouvri règlement piblik la
+if ($('readRulesBtn') && $('publicRules')) {
+  $('readRulesBtn').onclick = () => {
+    $('publicRules').classList.remove('hidden');
+    if ($('publicRegisterForm')) {
+      $('publicRegisterForm').classList.add('hidden');
+    }
+  };
+}
+
+// AFEM - Ouvri fòm enskripsyon an
+if ($('registerBtn') && $('publicRegisterForm')) {
+  $('registerBtn').onclick = () => {
+    $('publicRegisterForm').classList.remove('hidden');
+    if ($('publicRules')) {
+      $('publicRules').classList.add('hidden');
+    }
+  };
+}
   
 async function loadAdminData(){
  const [mr,tr,cr,fr,sr]=await Promise.all([
