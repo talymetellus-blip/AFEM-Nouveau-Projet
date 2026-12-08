@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -47,7 +47,7 @@ td{color:#263a2f;font-weight:550}
  th,td{padding:12px 10px}
  .tablewrap{margin-top:8px}
  .action-group{min-width:180px}
-}.hidden{display:none!important}.error{background:#fff0ee;color:#9a3029;border:1px solid #f0c5c0;padding:10px;border-radius:9px;font-size:13px;margin:10px 0}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+}.hidden{display:none!important}.error{background:#fff0ee;color:#9a3029;border:1px solid #f0c5c0;padding:10px;border-radius:9px;font-size:13px;margin:10px 0}.success{background:#eaf6ed;color:#17613a;border:1px solid #b9dfc3;padding:10px;border-radius:9px;font-size:13px;margin:10px 0}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 .member-hero{background:linear-gradient(120deg,var(--g),var(--g2));color:white;border-radius:15px;padding:18px}.member-hero h1{color:white}.member-hero .value{color:#f4df9e}
 @media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.value{font-size:19px}.status{display:none}main{padding-left:10px;padding-right:10px}}
 </style>
@@ -218,7 +218,7 @@ td{color:#263a2f;font-weight:550}
 </div><div class="panel"><h2>🕘 Dernières opérations</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Membre</th><th>Type</th><th>Montant</th></tr></thead><tbody id="recent"></tbody></table></div></div></section>
 <section id="members" class="page hidden"><h1>👥 Membres</h1><p class="lead">Créer des comptes membres synchronisés sur Supabase avec un PIN sécurisé à 4 chiffres.</p>
 <div class="panel"><h2>➕ Ajouter un membre</h2><form id="memberForm" class="row"><div class="field"><label>Nom complet</label><input id="newName" required></div><div class="field"><label>Téléphone</label><input id="newPhone" required></div><div class="field"><label>PIN (4 chiffres)</label><input id="newPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><button class="btn">Créer le membre</button></form></div>
-<div class="panel"><h2>📋 Liste des membres</h2><div class="field"><input id="searchMember" placeholder="Rechercher par nom ou téléphone"></div><div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Épargne</th><th>Statut</th><th>Action</th></tr></thead><tbody id="memberRows"></tbody></table></div></div></section>
+<div class="panel"><h2>🕒 Demandes d’inscription en attente</h2><button class="btn light" id="refreshPendingRequests" type="button">Actualiser les demandes</button><div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Date</th><th>Action</th></tr></thead><tbody id="pendingRegistrationRows"><tr><td colspan="4" class="empty">Chajman demann yo...</td></tr></tbody></table></div></div><div class="panel"><h2>📋 Liste des membres</h2><div class="field"><input id="searchMember" placeholder="Rechercher par nom ou téléphone"></div><div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Épargne</th><th>Statut</th><th>Action</th></tr></thead><tbody id="memberRows"></tbody></table></div></div></section>
  <section id="rules" class="page hidden">
   <h1>📜 Règleman AFEM</h1>
   <p class="lead">Application Financière d’Économie Moderne</p>
@@ -556,12 +556,121 @@ async function loadAdminData(){
  render();
 }
 async function callMemberService(body){const {data:{session}}=await sb.auth.getSession();const headers={'Content-Type':'application/json','apikey':SUPABASE_KEY};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;const r=await fetch(EDGE_URL,{method:'POST',headers,body:JSON.stringify(body)});const data=await r.json().catch(()=>({error:'Réponse serveur invalide'}));if(!r.ok||data.error)throw new Error(data.error||'Erreur du service membres');return data;}
+
+// Enskripsyon piblik: demann lan rete an atant jiskaske administratè a apwouve li.
+$('publicRegisterForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('newMemberName').value.trim();
+  const phone = $('newMemberPhone').value.trim();
+  const pin = $('newMemberPin').value;
+  const confirmation = $('confirmMemberPin').value;
+  const message = $('registrationMessage');
+  const button = $('submitRegistration');
+
+  message.classList.add('hidden');
+  if (pin !== confirmation) {
+    message.textContent = 'De PIN yo pa menm. Tanpri verifye yo.';
+    message.classList.remove('hidden', 'success');
+    message.classList.add('error');
+    return;
+  }
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15) {
+    message.textContent = 'Antre yon nimewo telefòn entènasyonal ki valab.';
+    message.classList.remove('hidden', 'success');
+    message.classList.add('error');
+    return;
+  }
+  if (!/^\d{4}$/.test(pin)) {
+    message.textContent = 'PIN lan dwe gen egzakteman 4 chif.';
+    message.classList.remove('hidden', 'success');
+    message.classList.add('error');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Envoi en cours...';
+  try {
+    const result = await callMemberService({
+      action: 'public_register',
+      full_name: name,
+      phone,
+      pin
+    });
+    e.target.reset();
+    message.textContent = result.message ||
+      'Demann ou an voye. Tann administratè AFEM apwouve li anvan ou konekte.';
+    message.classList.remove('hidden', 'error');
+    message.classList.add('success');
+  } catch (err) {
+    message.textContent = 'Demann lan pa voye: ' + (err.message || 'Erè enkoni');
+    message.classList.remove('hidden', 'success');
+    message.classList.add('error');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Créer mon compte';
+  }
+};
+
+// Administratè a wè epi trete demann ki an atant.
+async function loadPendingRegistrations() {
+  const box = $('pendingRegistrationRows');
+  if (!box) return;
+  box.innerHTML = '<tr><td colspan="4" class="empty">Chajman demann yo...</td></tr>';
+  try {
+    const result = await callMemberService({ action: 'list_pending_requests' });
+    const requests = result.requests || [];
+    box.innerHTML = requests.length ? requests.map(r => `
+      <tr>
+        <td>${safe(r.full_name)}</td>
+        <td>${safe(r.phone)}</td>
+        <td>${safe(dateLabel(r.created_at))}</td>
+        <td><div class="action-group">
+          <button class="btn" type="button" data-action="approve" data-id="${safe(r.id)}">Apwouve</button>
+          <button class="btn red" type="button" data-action="reject" data-id="${safe(r.id)}">Refize</button>
+        </div></td>
+      </tr>
+    `).join('') : '<tr><td colspan="4" class="empty">Pa gen demann an atant.</td></tr>';
+  } catch (err) {
+    box.innerHTML = `<tr><td colspan="4" class="empty">Demann yo pa chaje: ${safe(err.message)}</td></tr>`;
+  }
+}
+
+$('refreshPendingRequests').onclick = loadPendingRegistrations;
+$('pendingRegistrationRows').onclick = async e => {
+  const button = e.target.closest('button[data-action]');
+  if (!button) return;
+  const requestId = button.dataset.id;
+  const action = button.dataset.action;
+  if (!requestId) return;
+  if (action === 'approve' && !confirm('Èske ou konfime apwobasyon manm sa a?')) return;
+  let rejectionNote = '';
+  if (action === 'reject') {
+    if (!confirm('Èske ou vle refize demann sa a?')) return;
+    rejectionNote = prompt('Rezon refi a (opsyonèl):') || '';
+  }
+
+  button.disabled = true;
+  try {
+    const result = await callMemberService({
+      action: action === 'approve' ? 'approve_registration' : 'reject_registration',
+      request_id: requestId,
+      rejection_note: rejectionNote
+    });
+    alert(result.message || 'Demann lan trete.');
+    await loadPendingRegistrations();
+    if (action === 'approve') await loadAdminData();
+  } catch (err) {
+    alert('Aksyon an echwe: ' + (err.message || 'Erè enkoni'));
+    button.disabled = false;
+  }
+};
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').classList.add('hidden');try{const pass=$('loginPass').value;if(role==='admin'){
  const {data,error}=await sb.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:pass});if(error)throw error;
  const {data:profile,error:pe}=await sb.from('profiles').select('role').eq('id',data.user.id).maybeSingle();if(pe)throw pe;if(profile?.role!=='admin'){await sb.auth.signOut();throw new Error('Ce compte n’a pas le rôle administrateur AFEM.');}
  sessionUser=data.user;activeMember=null;await loadAdminData();openAdmin();await afemSyncPending();
  }else{
- const phone=$('loginPhone').value.replace(/\D/g,'');if(!/^\d{8}$/.test(phone.replace(/\D/g,''))&&!/^509\d{8}$/.test(phone.replace(/\D/g,'')))throw new Error('Entrez un numéro de téléphone valide.');
+ const phone=$('loginPhone').value.trim();const phoneDigits=phone.replace(/\D/g,'');if(phoneDigits.length<7||phoneDigits.length>15)throw new Error('Entrez un numéro de téléphone international valide.');
  const result=await callMemberService({action:'member_login',phone,pin:pass});if(!result.session||!result.member)throw new Error('Connexion membre incomplète.');
  const {error:se}=await sb.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});if(se)throw se;
  const m={id:result.member.id,name:result.member.full_name,phone:result.member.phone};db.transactions=(result.transactions||[]).map(mapTx);activeMember=m;openMember(m);
@@ -729,7 +838,7 @@ async function addAfemRule(){
   $('newRuleBody').value='';
   await loadAdminRules();
   alert('Nouvo règleman an ajoute.');
- }   function openAdmin(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.remove('hidden');$('memberMain').classList.add('hidden');$('who').textContent='ADMIN CONNECTÉ · SUPABASE';render();refreshNotificationCount();loadAdminRules().catch(e=>console.error('AFEM rules:',e));}  let memberHistoryCategory = 'all';
+ }   function openAdmin(){$('loginGate').classList.add('hidden');$('app').classList.remove('hidden');$('adminMain').classList.remove('hidden');$('memberMain').classList.add('hidden');$('who').textContent='ADMIN CONNECTÉ · SUPABASE';render();refreshNotificationCount();loadAdminRules().catch(e=>console.error('AFEM rules:',e));loadPendingRegistrations();}  let memberHistoryCategory = 'all';
 
 function renderMemberHistory() {
   if (!activeMember) return;
