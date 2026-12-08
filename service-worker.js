@@ -1,6 +1,5 @@
  
-const CACHE_NAME = 'afem-shell-v4';
-
+ const CACHE_NAME = 'afem-shell-v5';
 const APP_SHELL = [
   './',
   './index.html',
