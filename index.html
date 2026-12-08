@@ -448,8 +448,11 @@ function showError(msg){$('loginError').textContent=msg;$('loginError').classLis
 
   $('loginPass').inputMode = r === 'admin' ? 'text' : 'numeric';
   $('loginPass').maxLength = r === 'admin' ? 128 : 4;
-  $('loginPass').pattern = r === 'admin' ? '' : '[0-9]{4}';
-
+     if (r === 'admin') {
+    $('loginPass').removeAttribute('pattern');
+  } else {
+    $('loginPass').setAttribute('pattern', '[0-9]{4}');
+  }
   $('loginPass').placeholder = r === 'admin'
     ? 'Mot de passe administrateur'
     : 'PIN membre à 4 chiffres';
