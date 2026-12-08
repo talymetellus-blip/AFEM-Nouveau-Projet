@@ -579,11 +579,21 @@ async function loadAdminRules(){
     .from('afem_rules')
     .select('*')
     .order('sort_order',{ascending:true});
-
   if(error){
-    box.innerHTML='<p>Erè: '+safe(error.message)+'</p>';
+    console.error('AFEM LOAD RULES ERROR:', error);
+
+    box.innerHTML =
+      '<div class="panel">' +
+      '<h3>Règleman yo pa ka chaje</h3>' +
+      '<p>Mesaj: '+safe(error.message || 'Erè enkoni')+'</p>' +
+      '<p>Kòd: '+safe(error.code || 'Pa disponib')+'</p>' +
+      '<p>Detay: '+safe(error.details || 'Pa gen detay')+'</p>' +
+      '<p>Endikasyon: '+safe(error.hint || 'Pa gen endikasyon')+'</p>' +
+      '</div>';
+
     return;
   }
+   
 
   if(!rules||!rules.length){
     box.innerHTML='<p>Pa gen règleman ki anrejistre.</p>';
