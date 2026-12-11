@@ -600,7 +600,7 @@ $('publicRegisterForm').onsubmit = async e => {
       phone,
       pin
     });
-    e.target.reset();
+    e.target.reset();localStorage.setItem('afem_registration_request_id', result.request_id);
     message.textContent = result.message ||
       'Demann ou an voye. Tann administratè AFEM apwouve li anvan ou konekte.';
     message.classList.remove('hidden', 'error');
