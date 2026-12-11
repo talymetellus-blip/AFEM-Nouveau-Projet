@@ -559,7 +559,31 @@ async function loadAdminData(){
  render();
 }
 async function callMemberService(body){const {data:{session}}=await sb.auth.getSession();const headers={'Content-Type':'application/json','apikey':SUPABASE_KEY};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;const r=await fetch(EDGE_URL,{method:'POST',headers,body:JSON.stringify(body)});const data=await r.json().catch(()=>({error:'Réponse serveur invalide'}));if(!r.ok||data.error)throw new Error(data.error||'Erreur du service membres');return data;}
+async function checkAFEMRegistrationStatus() {
+  const id = localStorage.getItem('afem_registration_request_id');
+  if (!id) return;
 
+  try {
+    const result = await callMemberService({
+      action: 'check_registration_status',
+      request_id: id
+    });
+
+    const box = $('registrationMessage');
+    if (!box) return;
+
+    box.textContent = result.message +
+      (result.rejection_note ? ' Motif: ' + result.rejection_note : '');
+
+    box.classList.remove('hidden', 'error');
+    box.classList.add('success');
+  } catch (err) {
+    console.log('Vérification du statut en attente.');
+  }
+}
+
+checkAFEMRegistrationStatus();
+setInterval(checkAFEMRegistrationStatus, 5000);
 // Enskripsyon piblik: demann lan rete an atant jiskaske administratè a apwouve li.
 $('publicRegisterForm').onsubmit = async e => {
   e.preventDefault();
