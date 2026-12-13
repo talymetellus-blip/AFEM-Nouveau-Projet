@@ -471,7 +471,74 @@ function afemOfflineFromBase64(data) {
  }
  
 const todayISO=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-const dateLabel=v=>{if(!v)return '—';const d=new Date(String(v).slice(0,10)+'T00:00:00');return isNaN(d)?String(v):d.toLocaleDateString('fr-FR')};
+
+/* AFEM - ACTIVATION DE L'ACCES ADMINISTRATEUR HORS LIGNE */
+
+async function afemActivateOfflineAccess() {
+  if (!navigator.onLine || !sessionUser || role !== 'admin') {
+    throw new Error('Konekte kòm administratè avèk entènèt anvan.');
+  }
+
+  if (!afemOfflineCryptoAvailable()) {
+    throw new Error('Navigatè a pa sipòte chifreman sekirize.');
+  }
+
+  if (!Array.isArray(db.members) ||
+      !Array.isArray(db.transactions)) {
+    throw new Error('Done AFEM yo poko chaje nèt.');
+  }
+
+  const pin = prompt('Kreye modpas offline 4 chif ou:');
+
+  if (pin === null) return;
+
+  if (!/^\d{4}$/.test(pin)) {
+    throw new Error('Modpas la dwe gen egzakteman 4 chif.');
+  }
+
+  const confirmation = prompt('Konfime modpas 4 chif la:');
+
+  if (confirmation === null) return;
+
+  if (pin !== confirmation) {
+    throw new Error('Modpas yo pa menm.');
+  }
+
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+
+  const key = await afemOfflineDeriveKey(pin, salt);
+
+  const snapshot = {
+    email: sessionUser.email,
+    db: db,
+    savedAt: new Date().toISOString()
+  };
+
+  const encrypted = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: iv },
+    key,
+    new TextEncoder().encode(JSON.stringify(snapshot))
+  );
+
+  const savedData = {
+    version: 1,
+    salt: afemOfflineToBase64(salt),
+    iv: afemOfflineToBase64(iv),
+    data: afemOfflineToBase64(encrypted)
+  };
+
+  localStorage.setItem(
+    AFEM_OFFLINE_KEY,
+    JSON.stringify(savedData)
+  );
+
+  alert(
+    'Aksè offline aktive sou aparèy sa a. ' +
+    'Kenbe modpas ou an sekirite.'
+  );
+ }
+ const dateLabel=v=>{if(!v)return '—';const d=new Date(String(v).slice(0,10)+'T00:00:00');return isNaN(d)?String(v):d.toLocaleDateString('fr-FR')};
 const money=n=>Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TYPE_FROM_DB={depot:'Dépôt',retrait:'Retrait',pret:'Crédit',remboursement:'Remboursement',pataj:'Pataj',caisse_secours:'Caisse secours'};
