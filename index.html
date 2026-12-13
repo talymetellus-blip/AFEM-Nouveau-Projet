@@ -104,7 +104,10 @@ td{color:#263a2f;font-weight:550}
         Entrer comme administrateur
       </button>
 
-      <div id="loginError" class="error hidden"></div>
+    <button class="btn light" id="offlineLoginBtn"
+type="button" style="width:100%;margin-top:8px">
+🔐 Connexion administrateur hors ligne
+    </button>  <div id="loginError" class="error hidden"></div>
     </form>
 
     <div id="publicPanel" class="hidden">
@@ -414,6 +417,59 @@ const SUPABASE_KEY='sb_publishable_EURBAMptIdNz2xqDCm1XEw_CEFo9g3u';
 const EDGE_URL=SUPABASE_URL+'/functions/v1/smooth-service';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+/* AFEM - PREPARASYON AKSÈ ADMINISTRATÈ OFFLINE */
+
+const AFEM_OFFLINE_KEY = 'afem_admin_offline_v1';
+
+let afemOfflineSession = false;
+
+function afemOfflineCryptoAvailable() {
+  return !!(
+    globalThis.crypto &&
+    crypto.subtle &&
+    globalThis.isSecureContext
+  );
+}
+
+async function afemOfflineDeriveKey(pin, salt) {
+  const material = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(pin),
+    'PBKDF2',
+    false,
+    ['deriveKey']
+  );
+
+  return crypto.subtle.deriveKey(
+    {
+      name: 'PBKDF2',
+      salt: salt,
+      iterations: 310000,
+      hash: 'SHA-256'
+    },
+    material,
+    {
+      name: 'AES-GCM',
+      length: 256
+    },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+function afemOfflineToBase64(data) {
+  return btoa(
+    String.fromCharCode(...new Uint8Array(data))
+  );
+}
+
+function afemOfflineFromBase64(data) {
+  return Uint8Array.from(
+    atob(data),
+    c => c.charCodeAt(0)
+  );
+ }
+ 
 const todayISO=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const dateLabel=v=>{if(!v)return '—';const d=new Date(String(v).slice(0,10)+'T00:00:00');return isNaN(d)?String(v):d.toLocaleDateString('fr-FR')};
 const money=n=>Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
