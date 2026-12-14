@@ -568,59 +568,24 @@ function fundBal(k){return db.funds.filter(f=>f.kind===k).reduce((s,f)=>s+(f.dir
 function activeTx(){return db.transactions.filter(t=>t.status!=='rejected'&&!t.cancelled)}
 function operationBadge(type){const styles={'Dépôt':['💰','op-depot'],'Crédit':['🤝','op-credit'],'Remboursement':['↩️','op-remboursement'],'Retrait':['💸','op-retrait']};const item=styles[type]||['📄',''];return `<span class="op-badge ${item[1]}">${item[0]} ${safe(type)}</span>`;}
 function showError(msg){$('loginError').textContent=msg;$('loginError').classList.remove('hidden')}
-  function choose(r) {
+   
+
+function choose(r) {
   role = r;
 
   $('adminRole').classList.toggle('active', r === 'admin');
   $('memberRole').classList.toggle('active', r === 'member');
 
- 
-$('offlineLoginBtn').onclick = async () => {
-  const button = $('offlineLoginBtn');
-  button.disabled = true;
-  $('loginError').classList.add('hidden');
-
-  try {
-    if (!afemOfflineCryptoAvailable()) {
-      throw new Error('Navigatè a pa sipòte koneksyon offline sekirize.');
-    }
-
-    const pin = prompt('Antre modpas offline administratè a (4 chif):');
-
-    if (pin === null) return;
-
-    if (!/^\d{4}$/.test(pin)) {
-      throw new Error('Modpas la dwe gen egzakteman 4 chif.');
-    }
-
-    const raw = localStorage.getItem(AFEM_ADMIN_OFFLINE_KEY);
-
-    if (!raw) {
-      throw new Error('Pa gen aksè offline aktive sou aparèy sa a.');
-    }
-
-    const saved = JSON.parse(raw);
-
-    if (!saved || saved.version !== 1) {
-      throw new Error('Done aksè offline yo pa valab.');
-    }
-
-    const key = await afemOfflineDeriveKey(
-      pin,
-      afemOfflineFromBase64(saved.salt)
-    );
-
-    const decrypted = await crypto.subtle.decrypt(
- 
- $('adminEmailWrap').classList.toggle('hidden', r !== 'admin');
+  $('adminEmailWrap').classList.toggle('hidden', r !== 'admin');
   $('phoneWrap').classList.toggle('hidden', r !== 'member');
 
   $('adminEmail').required = r === 'admin';
   $('loginPhone').required = r === 'member';
 
-  // Separe koneksyon administratè ak koneksyon manm
   $('adminEmail').autocomplete = r === 'admin' ? 'username' : 'off';
-  $('loginPass').autocomplete = r === 'admin' ? 'current-password' : 'one-time-code';
+  $('loginPass').autocomplete = r === 'admin'
+    ? 'current-password'
+    : 'one-time-code';
 
   $('loginPass').name = r === 'admin'
     ? 'afem-admin-password'
@@ -628,31 +593,132 @@ $('offlineLoginBtn').onclick = async () => {
 
   $('loginPass').inputMode = r === 'admin' ? 'text' : 'numeric';
   $('loginPass').maxLength = r === 'admin' ? 128 : 4;
-     if (r === 'admin') {
+
+  if (r === 'admin') {
     $('loginPass').removeAttribute('pattern');
   } else {
     $('loginPass').setAttribute('pattern', '[0-9]{4}');
   }
+
   $('loginPass').placeholder = r === 'admin'
     ? 'Mot de passe administrateur'
     : 'PIN membre à 4 chiffres';
 
-  $('passLabel').textContent =
-    r === 'admin' ? 'Mot de passe administrateur' : 'PIN membre (4 chiffres)';
+  $('passLabel').textContent = r === 'admin'
+    ? 'Mot de passe administrateur'
+    : 'PIN membre (4 chiffres)';
 
-  $('loginBtn').textContent =
-    r === 'admin' ? 'Connexion administrateur' : 'Entrer dans mon espace';
+  $('loginBtn').textContent = r === 'admin'
+    ? 'Connexion administrateur'
+    : 'Entrer dans mon espace';
 
   $('loginError').classList.add('hidden');
 }
 
 
+// Koneksyon offline administratè
+if ($('offlineLoginBtn')) {
+  $('offlineLoginBtn').onclick = async () => {
+    const button = $('offlineLoginBtn');
+    button.disabled = true;
+    $('loginError').classList.add('hidden');
+
+    try {
+      if (!afemOfflineCryptoAvailable()) {
+        throw new Error('Navigatè a pa sipòte koneksyon offline sekirize.');
+      }
+
+      const pin = prompt(
+        'Antre modpas offline administratè a (4 chif):'
+      );
+
+      if (pin === null) return;
+
+      if (!/^\d{4}$/.test(pin)) {
+        throw new Error('Modpas la dwe gen egzakteman 4 chif.');
+      }
+
+      const raw = localStorage.getItem(AFEM_ADMIN_OFFLINE_KEY);
+
+      if (!raw) {
+        throw new Error('Pa gen aksè offline aktive sou aparèy sa a.');
+      }
+
+      const saved = JSON.parse(raw);
+
+      if (!saved || saved.version !== 1) {
+        throw new Error('Done aksè offline yo pa valab.');
+      }
+
+      const key = await afemOfflineDeriveKey(
+        pin,
+        afemOfflineFromBase64(saved.salt)
+      );
+
+      const decrypted = await crypto.subtle.decrypt(
+        {
+          name: 'AES-GCM',
+          iv: afemOfflineFromBase64(saved.iv)
+        },
+        key,
+        afemOfflineFromBase64(saved.data)
+      );
+
+      const snapshot = JSON.parse(
+        new TextDecoder().decode(decrypted)
+      );
+
+      if (
+        !snapshot.db ||
+        !Array.isArray(snapshot.db.members) ||
+        !Array.isArray(snapshot.db.transactions)
+      ) {
+        throw new Error('Done AFEM ki te sove yo pa konplè.');
+      }
+
+      db = {
+        ...snapshot.db,
+        cash: Array.isArray(snapshot.db.cash)
+          ? snapshot.db.cash
+          : [],
+        funds: Array.isArray(snapshot.db.funds)
+          ? snapshot.db.funds
+          : []
+      };
+
+      role = 'admin';
+      sessionUser = { email: snapshot.email || '' };
+      activeMember = null;
+      afemOfflineSession = true;
+
+      $('loginPass').value = '';
+      openAdmin();
+
+    } catch (error) {
+      afemOfflineSession = false;
+
+      showError(
+        error.name === 'OperationError'
+          ? 'Modpas offline la pa kòrèk.'
+          : error.message || 'Koneksyon offline echwe.'
+      );
+
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+
+
+// Chwazi espas administratè
 $('adminRole').onclick = () => {
   $('publicPanel').classList.add('hidden');
   $('loginForm').classList.remove('hidden');
   choose('admin');
 };
 
+
+// Chwazi espas manm
 $('memberRole').onclick = () => {
   $('publicPanel').classList.add('hidden');
   $('loginForm').classList.remove('hidden');
