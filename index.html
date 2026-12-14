@@ -611,51 +611,7 @@ $('offlineLoginBtn').onclick = async () => {
     );
 
     const decrypted = await crypto.subtle.decrypt(
-      {
-        name: 'AES-GCM',
-        iv: afemOfflineFromBase64(saved.iv)
-      },
-      key,
-      afemOfflineFromBase64(saved.data)
-    );
-
-    const snapshot = JSON.parse(
-      new TextDecoder().decode(decrypted)
-    );
-
-    if (
-      !snapshot.db ||
-      !Array.isArray(snapshot.db.members) ||
-      !Array.isArray(snapshot.db.transactions)
-    ) {
-      throw new Error('Done AFEM ki te sove yo pa konplè.');
-    }
-
-    db = {
-      ...snapshot.db,
-      cash: Array.isArray(snapshot.db.cash) ? snapshot.db.cash : [],
-      funds: Array.isArray(snapshot.db.funds) ? snapshot.db.funds : []
-    };
-
-    role = 'admin';
-    sessionUser = { email: snapshot.email || '' };
-    activeMember = null;
-    afemOfflineSession = true;
-
-    $('loginPass').value = '';
-    openAdmin();
-
-  } catch (error) {
-    afemOfflineSession = false;
-    showError(
-      error.name === 'OperationError'
-        ? 'Modpas offline la pa kòrèk.'
-        : error.message || 'Koneksyon offline echwe.'
-    );
-  } finally {
-    button.disabled = false;
-  }
-};
+ 
  $('adminEmailWrap').classList.toggle('hidden', r !== 'admin');
   $('phoneWrap').classList.toggle('hidden', r !== 'member');
 
