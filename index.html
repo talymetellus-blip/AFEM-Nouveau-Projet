@@ -422,7 +422,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 /* AFEM - PREPARASYON AKSÈ ADMINISTRATÈ OFFLINE */
 
-const AFEM_OFFLINE_KEY = 'afem_admin_offline_v1';
+const AFEM_ADMIN_OFFLINE_KEY = 'afem_admin_offline_v1';
 
 let afemOfflineSession = false;
 
@@ -449,7 +449,7 @@ async function afemOfflineDeriveKey(pin, salt) {
       salt: salt,
       iterations: 310000,
       hash: 'SHA-256'
-    },
+    } vin,
     material,
     {
       name: 'AES-GCM',
@@ -532,9 +532,9 @@ async function afemActivateOfflineAccess() {
   };
 
   localStorage.setItem(
-    AFEM_OFFLINE_KEY,
-    JSON.stringify(savedData)
-  );
+  AFEM_ADMIN_OFFLINE_KEY,
+  JSON.stringify(savedData)
+);
 
   alert(
     'Aksè offline aktive sou aparèy sa a. ' +
