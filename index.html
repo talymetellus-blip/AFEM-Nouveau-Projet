@@ -541,7 +541,20 @@ async function afemActivateOfflineAccess() {
     'Kenbe modpas ou an sekirite.'
   );
  }
- const dateLabel=v=>{if(!v)return '—';const d=new Date(String(v).slice(0,10)+'T00:00:00');return isNaN(d)?String(v):d.toLocaleDateString('fr-FR')};
+$('activateOfflineBtn').onclick = async () => {
+  const button = $('activateOfflineBtn');
+  button.disabled = true;
+  button.textContent = 'Aktivasyon an ap fèt...';
+
+  try {
+    await afemActivateOfflineAccess();
+  } catch (error) {
+    alert(error.message || 'Aktivasyon offline echwe.');
+  } finally {
+    button.disabled = false;
+    button.textContent = '🔐 Aktive aksè administratè offline';
+  }
+}; const dateLabel=v=>{if(!v)return '—';const d=new Date(String(v).slice(0,10)+'T00:00:00');return isNaN(d)?String(v):d.toLocaleDateString('fr-FR')};
 const money=n=>Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TYPE_FROM_DB={depot:'Dépôt',retrait:'Retrait',pret:'Crédit',remboursement:'Remboursement',pataj:'Pataj',caisse_secours:'Caisse secours'};
