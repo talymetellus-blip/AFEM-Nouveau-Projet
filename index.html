@@ -868,8 +868,8 @@ $('publicRegisterForm').onsubmit = async e => {
       pin
     });
     e.target.reset();localStorage.setItem('afem_registration_request_id', result.request_id);
-    message.textContent = result.message ||
-      'Demann ou an voye. Tann administratè AFEM apwouve li anvan ou konekte.';
+     message.textContent =
+  'Demann ou an anrejistre avèk siksè! Bonjou! Nou resevwa demann enskripsyon ou nan AFEM. Demann ou an ap tann validasyon administratè a. Ou pral resevwa yon notifikasyon lè kont ou apwouve oswa refize. Mèsi paske ou chwazi AFEM! AFEM — Administrasyon.';
     message.classList.remove('hidden', 'error');
     message.classList.add('success');
   } catch (err) {
