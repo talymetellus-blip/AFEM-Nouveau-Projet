@@ -1244,11 +1244,8 @@ $('txForm').onsubmit=async e=>{
     p_interest:interest,
     p_penalty:penalty,
     p_rate:type==='Crédit'?Number($('rate').value):null,
-    savings_rate:savingsRate
-  };
-
-
-  const offlineId=afemNewOperationId();
+ };
+    const offlineId=afemNewOperationId();
 
   if(!navigator.onLine){
     try{
