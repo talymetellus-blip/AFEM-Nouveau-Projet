@@ -840,7 +840,77 @@ async function loadAdminData(){
   if($('rate')) $('rate').value=String(db.rate);
  render();
 }
-async function callMemberService(body){const {data:{session}}=await sb.auth.getSession();const headers={'Content-Type':'application/json','apikey':SUPABASE_KEY};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;const r=await fetch(EDGE_URL,{method:'POST',headers,body:JSON.stringify(body)});const data=await r.json().catch(()=>({error:'Réponse serveur invalide'}));if(!r.ok||data.error)throw new Error(data.error||'Erreur du service membres');return data;}
+async function loadSavingsRateHistory(){
+  const box = $('savingsRateHistory');
+  if (!box) return;
+
+  box.textContent = 'Chajman...';
+
+  try {
+    const {data,error} = await sb
+      .from('afem_savings_rate_history')
+      .select('monthly_rate,effective_from,committee_decision,created_at')
+      .order('effective_from',{ascending:false});
+
+    if(error) throw error;
+
+    box.innerHTML = data.length ? data.map(r => `
+      <div class="panel">
+        <strong>${safe(r.monthly_rate)} % pa mwa</strong>
+        <p>Dat aplikasyon: ${safe(r.effective_from)}</p>
+        <p>Desizyon: ${safe(r.committee_decision)}</p>
+      </div>
+    `).join('') : '<p>Pa gen to enterè anrejistre.</p>';
+
+  } catch(err) {
+    box.textContent = 'Erè: ' + err.message;
+  }
+}
+
+if ($('savingsRateForm')) {
+  $('savingsRateForm').onsubmit = async e => {
+    e.preventDefault();
+    const button = e.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+
+    try {
+      const {data:{user},error:userError} = await sb.auth.getUser();
+      if(userError) throw userError;
+      if(!user) throw new Error('Administratè a pa konekte.');
+
+      const monthly_rate = Number($('savingsMonthlyRate').value);
+      const effective_from = $('savingsEffectiveDate').value;
+      const committee_decision = $('savingsCommitteeDecision').value.trim();
+
+      if(!Number.isFinite(monthly_rate) || monthly_rate < 0 || monthly_rate > 100)
+        throw new Error('To enterè a dwe ant 0 ak 100.');
+
+      if(!effective_from || !committee_decision)
+        throw new Error('Ranpli tout chan yo.');
+
+      const {error} = await sb
+        .from('afem_savings_rate_history')
+        .insert({
+          monthly_rate,
+          effective_from,
+          committee_decision,
+          created_by:user.id
+        });
+
+      if(error) throw error;
+
+      $('savingsRateMessage').textContent = 'Desizyon komite a anrejistre.';
+      e.target.reset();
+      await loadSavingsRateHistory();
+
+    } catch(err) {
+      $('savingsRateMessage').textContent = 'Erè: ' + err.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+ async function callMemberService(body){const {data:{session}}=await sb.auth.getSession();const headers={'Content-Type':'application/json','apikey':SUPABASE_KEY};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;const r=await fetch(EDGE_URL,{method:'POST',headers,body:JSON.stringify(body)});const data=await r.json().catch(()=>({error:'Réponse serveur invalide'}));if(!r.ok||data.error)throw new Error(data.error||'Erreur du service membres');return data;}
 async function checkAFEMRegistrationStatus() {
   const id = localStorage.getItem('afem_registration_request_id');
   if (!id) return;
