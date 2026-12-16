@@ -1235,6 +1235,25 @@ $('txForm').onsubmit=async e=>{
       return alert('Le capital dépasse la dette restante ('+money(debt)+').');
   }
 
+   
+  let savingsRate = null;
+
+  if(type === 'Dépôt'){
+    const {data: rateRow, error: rateError} = await sb
+      .from('afem_savings_rate_history')
+      .select('monthly_rate')
+      .lte('effective_from', todayISO())
+      .order('effective_from', {ascending:false})
+      .limit(1)
+      .maybeSingle();
+
+    if(rateError) return alert('Nou pa kapab verifye to enterè a: ' + rateError.message);
+
+    if(!rateRow) return alert('Komite AFEM poko fikse to enterè ekonomi an.');
+
+    savingsRate = Number(rateRow.monthly_rate);
+  }
+
   const payload={
     p_member_id:memberId,
     p_type:TYPE_TO_DB[type],
@@ -1244,8 +1263,10 @@ $('txForm').onsubmit=async e=>{
     p_capital:principal,
     p_interest:interest,
     p_penalty:penalty,
-    p_rate:type==='Crédit'?Number($('rate').value):null
+    p_rate:type==='Crédit'?Number($('rate').value):null,
+    savings_rate:savingsRate
   };
+
 
   const offlineId=afemNewOperationId();
 
