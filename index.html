@@ -1306,7 +1306,10 @@ $('logout').onclick=async()=>{activeMember=null;sessionUser=null;await sb.auth.s
 
   if(b.dataset.page==='settings'){
     await loadSavingsRateHistory();
-  }
+   
+  }if(b.dataset.page==='messages'){
+  await loadAdminMessages();
+ }
 };
 $('memberForm').onsubmit=async e=>{e.preventDefault();const name=$('newName').value.trim(),phone=$('newPhone').value.trim(),pin=$('newPin').value;if(!name||!phone||!/^[0-9]{4}$/.test(pin)){alert('Vérifiez le nom, le téléphone et le PIN à 4 chiffres.');return}try{await callMemberService({action:'create_member',full_name:name,phone,pin});e.target.reset();await loadAdminData();alert('Membre créé et PIN sécurisé enregistré sur Supabase.');}catch(err){alert('Création impossible : '+err.message)}};
 $('searchMember').oninput=render;
