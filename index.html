@@ -1340,10 +1340,17 @@ $('memberHistoryNav').onclick = e => {
   memberHistoryCategory = button.dataset.category;
   renderMemberHistory();
 };
-$('logout').onclick=async()=>{activeMember=null;sessionUser=null;await sb.auth.signOut();$('app').classList.add('hidden');$('loginGate').classList.remove('hidden');$('loginPass').value='';choose('admin');};
- $('nav').onclick=async e=>{
-  const b=e.target.closest('[data-page]');
-  if(!b)return;
+ $('logout').onclick=async()=>{
+  activeMember=null;
+  sessionUser=null;
+  await sb.auth.signOut();
+  $('app').classList.add('hidden');
+  $('memberMain').classList.add('hidden');
+  $('memberMain').style.display='none';
+  $('loginGate').classList.remove('hidden');
+  $('loginPass').value='';
+  choose('admin');
+};
 
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('#adminMain .page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));
