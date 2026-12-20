@@ -1468,7 +1468,46 @@ function render(){
  $('fundRows').innerHTML=db.funds.length?db.funds.slice().reverse().map(f=>`<tr><td>${safe(f.date)}</td><td>${f.kind==='secours'?'Kès sekou':'Fon de dè'}</td><td>${safe(f.direction)}</td><td>${money(f.amount)}</td><td>${safe(f.note)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Aucun mouvement.</td></tr>';
  const sum=t=>activeTx().filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0),principalTotal=activeTx().filter(x=>x.type==='Remboursement').reduce((s,x)=>s+(x.principal||0),0),income=activeTx().filter(x=>x.type==='Remboursement').reduce((s,x)=>s+(x.interest||0)+(x.penalty||0),0);
  $('rDeposits').textContent=money(sum('Dépôt'));$('rWithdrawals').textContent=money(sum('Retrait'));$('rPrincipal').textContent=money(principalTotal);$('rIncome').textContent=money(income);$('rLoans').textContent=money(sum('Crédit'));$('rDebt').textContent=money(Math.max(0,sum('Crédit')-principalTotal));
+} function afemExportBackup() {
+  try {
+    if (!db || !Array.isArray(db.members) ||
+        !Array.isArray(db.transactions)) {
+      alert('Done AFEM yo poko chaje.');
+      return;
+    }
+
+    const backup = {
+      app: 'AFEM',
+      date: new Date().toISOString(),
+      data: db
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: 'application/json' }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'AFEM-Sauvegarde-' +
+      new Date().toISOString().slice(0, 10) + '.json';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    alert('Sauvegarde AFEM telechaje.');
+  } catch (error) {
+    alert('Erè sauvegarde : ' + error.message);
+  }
 }
+
+$('exportBtn').onclick = afemExportBackup;
+$('exportBtn2').onclick = afemExportBackup;
 // Aucun cache local n'est fusionné automatiquement avec le cloud : les données Supabase existantes restent la source de vérité.
  
 /* AFEM - Depo lokal pou operasyon offline */
