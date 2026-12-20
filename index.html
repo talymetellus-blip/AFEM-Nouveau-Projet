@@ -480,7 +480,17 @@ type="button" style="width:100%;margin-top:8px">
       placeholder="Écrivez votre message ici..." required></textarea>
     <button type="submit" id="memberMessageSend">Envoyer le message</button>
   </form>
-  <div id="memberMessages"></div>
+  <div id="memberMessages"></div><div id="memberVoiceBox" style="margin-top:15px">
+  <button type="button" id="voiceRecordBtn">
+    🎙️ Anrejistre mesaj vokal
+  </button>
+
+  <button type="button" id="voiceStopBtn" disabled>
+    ⏹️ Sispann
+  </button>
+
+  <p id="voiceStatus"></p>
+</div>
  </div>
 </section>
 </div>
