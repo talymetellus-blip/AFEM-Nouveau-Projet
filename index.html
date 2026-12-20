@@ -1280,11 +1280,11 @@ function renderMemberHistory() {
   );
 
   const filtered = rows.filter(t => {
-    if (memberHistoryCategory === 'all') return true;
-
-    if (memberHistoryCategory === 'Autres') {
-      return !['Dépôt','Retrait','Crédit','Remboursement'].includes(t.type);
-    }
+     if (memberHistoryCategory === 'Autres') {
+  return !['Dépôt','Retrait','Crédit','Remboursement'].includes(
+    String(t.type || '').trim()
+  );
+     }
 
     return t.type === memberHistoryCategory;
   });
