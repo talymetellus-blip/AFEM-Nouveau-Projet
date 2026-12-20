@@ -1321,8 +1321,9 @@ function openMember(m) {
 
   $('loginGate').classList.add('hidden');
   $('app').classList.remove('hidden');
-  $('adminMain').classList.add('hidden');
-  $('memberMain').classList.remove('hidden');
+   $('adminMain').classList.add('hidden');
+$('memberMain').classList.remove('hidden');
+$('memberMain').style.display = 'block';
 
   $('who').textContent = 'MEMBRE CONNECTÉ · ESPACE PERSONNEL';
   $('memberName').textContent = m.name;
