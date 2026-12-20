@@ -479,16 +479,33 @@ type="button" style="width:100%;margin-top:8px">
       placeholder="Écrivez votre message ici..." required></textarea>
     <button type="submit" id="memberMessageSend">Envoyer le message</button>
   </form>
-  <div id="memberMessages"></div><div id="memberVoiceBox" style="margin-top:15px">
-  <button type="button" id="voiceRecordBtn">
-    🎙️ Anrejistre mesaj vokal
-  </button>
+   <div id="memberVoiceBox" style="margin-top:18px;padding:15px;background:#f7f6f0;border-radius:16px;border:1px solid #e3e0d5">
 
-  <button type="button" id="voiceStopBtn" disabled>
-    ⏹️ Sispann
-  </button>
+  <div style="display:flex;align-items:center;gap:12px">
 
-  <p id="voiceStatus"></p>
+    <button type="button" id="voiceRecordBtn"
+      style="width:58px;height:58px;border:0;border-radius:50%;background:#123c2d;color:white;font-size:27px;cursor:pointer">
+      🎙️
+    </button>
+
+    <div style="flex:1">
+      <strong style="color:#123c2d">Message vocal AFEM</strong>
+      <div style="font-size:13px;color:#777;margin-top:4px">
+        Anrejistre mesaj vokal ou
+      </div>
+    </div>
+
+    <button type="button" id="voiceStopBtn" disabled
+      style="padding:11px 14px;border:0;border-radius:12px;background:#c9a64b;color:#123c2d;font-weight:bold">
+      ⏹️ Sispann
+    </button>
+
+  </div>
+
+  <p id="voiceStatus" style="font-size:13px;color:#123c2d">
+    Pare pou anrejistre.
+  </p>
+
 </div>
  </div>
 </section>
