@@ -1858,7 +1858,137 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refreshNotificationCount();
 });
 </script>
+<script>
+// AFEM - MESSAGES VOCAUX
 
+let afemRecorder = null;
+let afemAudioChunks = [];
+let afemAudioStream = null;
+
+const voiceRecordBtn = document.getElementById('voiceRecordBtn');
+const voiceStopBtn = document.getElementById('voiceStopBtn');
+const voiceStatus = document.getElementById('voiceStatus');
+
+if (voiceRecordBtn && voiceStopBtn && voiceStatus) {
+
+  voiceRecordBtn.addEventListener('click', async () => {
+    try {
+      if (!activeMember) {
+        voiceStatus.textContent = 'Connectez-vous à votre compte AFEM.';
+        return;
+      }
+
+      if (!navigator.mediaDevices?.getUserMedia ||
+          !window.MediaRecorder) {
+        throw new Error('Navigatè sa a pa sipòte anrejistreman vokal.');
+      }
+
+      afemAudioStream = await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+      let mimeType = '';
+      const formats = ['audio/webm', 'audio/mp4', 'audio/ogg'];
+
+      for (const format of formats) {
+        if (MediaRecorder.isTypeSupported(format)) {
+          mimeType = format;
+          break;
+        }
+      }
+
+      afemAudioChunks = [];
+
+      afemRecorder = new MediaRecorder(
+        afemAudioStream,
+        mimeType ? { mimeType } : undefined
+      );
+
+      afemRecorder.ondataavailable = event => {
+        if (event.data.size > 0) {
+          afemAudioChunks.push(event.data);
+        }
+      };
+
+      afemRecorder.onstop = async () => {
+        try {
+          voiceStatus.textContent = 'Envoi du message vocal...';
+
+          const audioBlob = new Blob(afemAudioChunks, {
+            type: afemRecorder.mimeType || 'audio/webm'
+          });
+
+          const extension = audioBlob.type.includes('mp4')
+            ? 'mp4'
+            : audioBlob.type.includes('ogg')
+            ? 'ogg'
+            : 'webm';
+
+          const filePath =
+            activeMember.id + '/' + Date.now() + '.' + extension;
+
+          const { error: uploadError } = await sb.storage
+            .from('voice-messages')
+            .upload(filePath, audioBlob, {
+              contentType: audioBlob.type,
+              upsert: false
+            });
+
+          if (uploadError) throw uploadError;
+
+          const { error: saveError } = await sb
+            .from('member_voice_messages')
+            .insert({
+              member_id: activeMember.id,
+              sender_role: 'member',
+              storage_path: filePath
+            });
+
+          if (saveError) {
+            await sb.storage.from('voice-messages').remove([filePath]);
+            throw saveError;
+          }
+
+          voiceStatus.textContent = '✅ Message vocal envoyé à AFEM.';
+        } catch (error) {
+          console.error('AFEM voice:', error);
+          voiceStatus.textContent =
+            'Erreur d’envoi : ' + error.message;
+        } finally {
+          if (afemAudioStream) {
+            afemAudioStream.getTracks().forEach(track => track.stop());
+            afemAudioStream = null;
+          }
+          voiceRecordBtn.disabled = false;
+          voiceStopBtn.disabled = true;
+        }
+      };
+
+      afemRecorder.start();
+      voiceRecordBtn.disabled = true;
+      voiceStopBtn.disabled = false;
+      voiceStatus.textContent = '🔴 Enregistrement en cours...';
+
+    } catch (error) {
+      console.error('AFEM microphone:', error);
+      voiceStatus.textContent = 'Erreur microphone : ' + error.message;
+
+      if (afemAudioStream) {
+        afemAudioStream.getTracks().forEach(track => track.stop());
+        afemAudioStream = null;
+      }
+      voiceRecordBtn.disabled = false;
+      voiceStopBtn.disabled = true;
+    }
+  });
+
+  voiceStopBtn.addEventListener('click', () => {
+    if (afemRecorder && afemRecorder.state === 'recording') {
+      afemRecorder.stop();
+    }
+  });
+}
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
