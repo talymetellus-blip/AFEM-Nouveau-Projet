@@ -1657,30 +1657,85 @@ choose('admin');
 $('txType').onchange();
 /* AFEM - MESSAGERIE MEMBRES / ADMIN */
 
+ 
 async function loadMemberMessages() {
   if (!activeMember) return;
 
   const box = $('memberMessages');
-  box.textContent = 'Chargement...';
+  box.textContent = 'Chargement des messages...';
 
-  const { data, error } = await sb.from('member_messages')
-    .select('id,member_id,sender_role,message,created_at')
-    .eq('member_id', activeMember.id)
-    .order('created_at', { ascending: true });
+  try {
+    const { data: messages, error } = await sb
+      .from('member_messages')
+      .select('id, member_id, sender_role, message, created_at')
+      .eq('member_id', activeMember.id)
+      .order('created_at', { ascending: true });
 
-  if (error) {
+    if (error) throw error;
+
+    const { data: voices, error: voiceError } = await sb
+      .from('member_voice_messages')
+      .select('id, member_id, sender_role, storage_path, created_at')
+      .eq('member_id', activeMember.id)
+      .order('created_at', { ascending: true });
+
+    if (voiceError) throw voiceError;
+
+    const allMessages = [
+      ...(messages || []).map(m => ({ ...m, kind: 'text' })),
+      ...(voices || []).map(v => ({ ...v, kind: 'voice' }))
+    ].sort((a, b) =>
+      new Date(a.created_at) - new Date(b.created_at)
+    );
+
+    if (!allMessages.length) {
+      box.innerHTML = '<p>Aucun message.</p>';
+      return;
+    }
+
+    const rendered = await Promise.all(
+      allMessages.map(async m => {
+        const sender = m.sender_role === 'admin'
+          ? 'Administration AFEM'
+          : 'Vous';
+
+        let content = '';
+
+        if (m.kind === 'voice') {
+          const { data, error } = await sb.storage
+            .from('voice-messages')
+            .createSignedUrl(m.storage_path, 3600);
+
+          if (error) {
+            content = '<p>Audio indisponible.</p>';
+          } else {
+            content = `
+              <audio controls preload="none"
+                style="width:100%;max-width:300px">
+                <source src="${data.signedUrl}">
+              </audio>`;
+          }
+        } else {
+          content = `<p>${safe(m.message || '')}</p>`;
+        }
+
+        return `
+          <div class="panel">
+            <b>${sender}</b>
+            <small>${safe(new Date(m.created_at).toLocaleString('fr-FR'))}</small>
+            ${content}
+          </div>`;
+      })
+    );
+
+    box.innerHTML = rendered.join('');
+
+  } catch (error) {
+    console.error('AFEM messages:', error);
     box.textContent = 'Erreur : ' + error.message;
-    return;
   }
-
-  box.innerHTML = data.length ? data.map(m => `
-    <div class="panel">
-      <b>${m.sender_role === 'admin' ? 'Administration AFEM' : 'Vous'}</b>
-      <small>${safe(new Date(m.created_at).toLocaleString('fr-FR'))}</small>
-      <p>${safe(m.message)}</p>
-    </div>
-  `).join('') : '<p>Aucun message.</p>';
 }
+
 
 $('memberMessageForm').onsubmit = async e => {
   e.preventDefault();
