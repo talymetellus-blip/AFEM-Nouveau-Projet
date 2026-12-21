@@ -1730,7 +1730,17 @@ async function loadMemberMessages() {
     );
 
     box.innerHTML = rendered.join('');
+box.querySelectorAll('.adminReplyForm').forEach(form => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '🎙️ Voye mesaj vwa';
 
+  button.addEventListener('click', () => {
+    adminRecordVoice(form.dataset.memberId, button);
+  });
+
+  form.appendChild(button);
+});
   } catch (error) {
     console.error('AFEM messages:', error);
     box.textContent = 'Erreur : ' + error.message;
