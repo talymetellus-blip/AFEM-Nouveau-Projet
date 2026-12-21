@@ -900,6 +900,7 @@ async function loadAdminData(){
   if($('rate')) $('rate').value=String(db.rate);
  render();
 }
+ 
 async function loadSavingsRateHistory(){
   const box = $('savingsRateHistory');
   if (!box) return;
@@ -914,18 +915,53 @@ async function loadSavingsRateHistory(){
 
     if(error) throw error;
 
-    box.innerHTML = data.length ? data.map(r => `
+    const today = new Date();
+    const localToday =
+      today.getFullYear() + '-' +
+      String(today.getMonth()+1).padStart(2,'0') + '-' +
+      String(today.getDate()).padStart(2,'0');
+
+    const activeRate = (data || []).find(
+      r => r.effective_from <= localToday
+    );
+
+    let html = '';
+
+    if (!activeRate) {
+      html += `
+        <div class="panel">
+          <strong>⏳ To ekonomi poko fikse</strong>
+          <p>Komite AFEM poko pran desizyon sou to enterè ekonomi manm yo.</p>
+          <p>Depo manm yo kapab kontinye san enterè pou kounye a.</p>
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="panel">
+          <strong>✅ To ekonomi an aplikasyon: ${safe(activeRate.monthly_rate)} % pa mwa</strong>
+          <p>Dat aplikasyon: ${safe(activeRate.effective_from)}</p>
+          <p>Desizyon: ${safe(activeRate.committee_decision)}</p>
+        </div>
+      `;
+    }
+
+    html += '<h3>📜 Istorik desizyon komite a</h3>';
+
+    html += (data || []).map(r => `
       <div class="panel">
         <strong>${safe(r.monthly_rate)} % pa mwa</strong>
         <p>Dat aplikasyon: ${safe(r.effective_from)}</p>
         <p>Desizyon: ${safe(r.committee_decision)}</p>
       </div>
-    `).join('') : '<p>Pa gen to enterè anrejistre.</p>';
+    `).join('');
+
+    box.innerHTML = html;
 
   } catch(err) {
     box.textContent = 'Erè: ' + err.message;
   }
 }
+
 
 if ($('savingsRateForm')) {
   $('savingsRateForm').onsubmit = async e => {
