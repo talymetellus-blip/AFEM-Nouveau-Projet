@@ -1867,7 +1867,17 @@ async function loadAdminMessages() {
     );
 
     box.innerHTML = rendered.join('');
+box.querySelectorAll('.adminReplyForm').forEach(form => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '🎙️ Voye mesaj vwa';
 
+  button.addEventListener('click', () => {
+    adminRecordVoice(form.dataset.memberId, button);
+  });
+
+  form.appendChild(button);
+});
   } catch (err) {
     console.error('AFEM messages:', err);
     box.textContent = 'Erreur : ' + err.message;
