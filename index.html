@@ -1885,7 +1885,110 @@ async function loadAdminMessages() {
     box.textContent = 'Erreur : ' + err.message;
   }
 }
- 
+ let adminVoiceRecorder = null;
+let adminVoiceBusy = false;
+
+async function adminRecordVoice(memberId, button) {
+  if (adminVoiceBusy) return;
+
+  if (adminVoiceRecorder &&
+      adminVoiceRecorder.state === 'recording') {
+    if (adminVoiceRecorder.voiceButton === button) {
+      adminVoiceRecorder.stop();
+    } else {
+      alert('Fini anrejistreman ki deja kòmanse a.');
+    }
+    return;
+  }
+
+  let stream = null;
+
+  try {
+    adminVoiceBusy = true;
+
+    if (!navigator.mediaDevices?.getUserMedia ||
+        !window.MediaRecorder) {
+      throw new Error('Mikwo a pa disponib.');
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    const recorder = new MediaRecorder(stream);
+    const chunks = [];
+
+    adminVoiceRecorder = recorder;
+    recorder.voiceButton = button;
+
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) chunks.push(event.data);
+    };
+
+    recorder.onstop = async () => {
+      adminVoiceBusy = true;
+      button.disabled = true;
+      button.textContent = 'Envoi en cours...';
+
+      stream.getTracks().forEach(track => track.stop());
+
+      try {
+        const blob = new Blob(chunks, {
+          type: recorder.mimeType || 'audio/webm'
+        });
+
+        if (!blob.size) throw new Error('Vwa a vid.');
+
+        const ext = blob.type.includes('mp4') ? 'mp4'
+          : blob.type.includes('ogg') ? 'ogg' : 'webm';
+
+        const path = memberId + '/admin-' +
+          Date.now() + '.' + ext;
+
+        const { error: uploadError } = await sb.storage
+          .from('voice-messages')
+          .upload(path, blob, {
+            contentType: blob.type,
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { error: saveError } = await sb
+          .from('member_voice_messages')
+          .insert({
+            member_id: memberId,
+            sender_role: 'admin',
+            storage_path: path
+          });
+
+        if (saveError) throw saveError;
+
+        await loadAdminMessages();
+        alert('Mesaj vwa a voye.');
+      } catch (error) {
+        alert('Erè voye vwa: ' + error.message);
+      } finally {
+        adminVoiceRecorder = null;
+        adminVoiceBusy = false;
+        button.disabled = false;
+        button.textContent = '🎙️ Voye mesaj vwa';
+      }
+    };
+
+    recorder.start();
+    button.textContent = '⏹️ Kanpe epi voye';
+    adminVoiceBusy = false;
+
+  } catch (error) {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
+    adminVoiceRecorder = null;
+    adminVoiceBusy = false;
+    alert('Erè mikwo: ' + error.message);
+  }
+}
 
 $('adminMessages').addEventListener('submit', async e => {
   const form = e.target.closest('.adminReplyForm');
