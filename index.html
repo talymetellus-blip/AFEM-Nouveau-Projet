@@ -1783,42 +1783,99 @@ try {
   }
 };
 
-
 async function loadAdminMessages() {
   const box = $('adminMessages');
+  if (!box) return;
+
   box.textContent = 'Chargement des messages...';
 
   try {
-    const { data, error } = await sb.from('member_messages')
+    const { data: messages, error } = await sb
+      .from('member_messages')
       .select('id,member_id,sender_role,message,created_at')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
 
-    box.innerHTML = data.length ? data.map(m => {
-      const member = db.members.find(x => x.id === m.member_id);
+    const { data: voices, error: voiceError } = await sb
+      .from('member_voice_messages')
+      .select('id,member_id,sender_role,storage_path,created_at')
+      .order('created_at', { ascending: false });
 
-      return `
-        <div class="panel">
-          <b>${safe(member?.name || 'Membre')}</b>
-          <small>${safe(member?.phone || '')} · ${safe(new Date(m.created_at).toLocaleString('fr-FR'))}</small>
-          <p><b>${m.sender_role === 'admin' ? 'Réponse AFEM :' : 'Message du membre :'}</b></p>
-          <p>${safe(m.message)}</p>
+    if (voiceError) throw voiceError;
 
-          ${m.sender_role === 'member' ? `
-            <form class="adminReplyForm" data-member-id="${safe(m.member_id)}">
-              <textarea name="reply" rows="2" placeholder="Écrire une réponse..." required></textarea>
-              <button type="submit">Envoyer la réponse</button>
-            </form>
-          ` : ''}
-        </div>
-      `;
-    }).join('') : '<p>Aucun message reçu.</p>';
+    const allMessages = [
+      ...(messages || []).map(m => ({ ...m, kind: 'text' })),
+      ...(voices || []).map(m => ({ ...m, kind: 'voice' }))
+    ].sort((a, b) =>
+      new Date(b.created_at) - new Date(a.created_at)
+    );
+
+    if (!allMessages.length) {
+      box.innerHTML = '<p>Aucun message reçu.</p>';
+      return;
+    }
+
+    const rendered = await Promise.all(
+      allMessages.map(async m => {
+        const member = db.members.find(
+          x => x.id === m.member_id
+        );
+
+        let content = '';
+
+        if (m.kind === 'voice') {
+          const { data, error } = await sb.storage
+            .from('voice-messages')
+            .createSignedUrl(m.storage_path, 3600);
+
+          content = error || !data?.signedUrl
+            ? '<p>Audio indisponible.</p>'
+            : `<audio controls preload="none"
+                 style="width:100%;max-width:300px">
+                 <source src="${safe(data.signedUrl)}">
+               </audio>`;
+        } else {
+          content = `<p>${safe(m.message || '')}</p>`;
+        }
+
+        return `
+          <div class="panel">
+            <b>${safe(member?.name || 'Membre')}</b>
+            <small>
+              ${safe(member?.phone || '')} ·
+              ${safe(new Date(m.created_at).toLocaleString('fr-FR'))}
+            </small>
+            <p><b>${
+              m.sender_role === 'admin'
+                ? 'Réponse AFEM'
+                : 'Message du membre'
+            }</b></p>
+            ${content}
+            ${m.sender_role === 'member' ? `
+              <form class="adminReplyForm"
+                data-member-id="${safe(m.member_id)}">
+                <textarea name="reply" rows="2"
+                  placeholder="Écrire une réponse..."
+                  required></textarea>
+                <button type="submit">
+                  Envoyer la réponse
+                </button>
+              </form>
+            ` : ''}
+          </div>
+        `;
+      })
+    );
+
+    box.innerHTML = rendered.join('');
 
   } catch (err) {
+    console.error('AFEM messages:', err);
     box.textContent = 'Erreur : ' + err.message;
   }
 }
+ 
 
 $('adminMessages').addEventListener('submit', async e => {
   const form = e.target.closest('.adminReplyForm');
