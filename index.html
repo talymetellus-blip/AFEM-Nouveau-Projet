@@ -1429,9 +1429,14 @@ $('memberRows').onclick=async e=>{const b=e.target.closest('[data-action]');if(!
 $('txType').onchange=()=>{$('loanFields').classList.toggle('hidden',$('txType').value!=='Crédit');$('repayFields').classList.toggle('hidden',$('txType').value!=='Remboursement');$('txAmount').readOnly=$('txType').value==='Remboursement'};
 ['principal','interest','penalty'].forEach(id=>$(id).oninput=()=>{if($('txType').value==='Remboursement')$('txAmount').value=['principal','interest','penalty'].reduce((s,k)=>s+Number($(k).value||0),0)});
   
+let afemTransactionSubmitting = false;
 $('txForm').onsubmit=async e=>{
   e.preventDefault();
-
+  if (afemTransactionSubmitting) return;
+  afemTransactionSubmitting = true;
+  const submitButton = e.target.querySelector('button[type="submit"]');
+  if (submitButton) submitButton.disabled = true;
+  try {
   const memberId=$('txMember').value;
   const type=$('txType').value;
   const amount=Number($('txAmount').value);
@@ -1534,6 +1539,9 @@ $('txForm').onsubmit=async e=>{
     }
 
     alert('Enregistrement impossible : '+msg);
+  }  } finally {
+    afemTransactionSubmitting = false;
+    if (submitButton) submitButton.disabled = false;
   }
 };
  
