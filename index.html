@@ -1432,17 +1432,7 @@ $('memberHistoryNav').onclick = e => {
 };
 $('memberForm').onsubmit=async e=>{e.preventDefault();const name=$('newName').value.trim(),phone=$('newPhone').value.trim(),pin=$('newPin').value;if(!name||!phone||!/^[0-9]{4}$/.test(pin)){alert('Vérifiez le nom, le téléphone et le PIN à 4 chiffres.');return}try{await callMemberService({action:'create_member',full_name:name,phone,pin});e.target.reset();await loadAdminData();alert('Membre créé et PIN sécurisé enregistré sur Supabase.');}catch(err){alert('Création impossible : '+err.message)}};
 $('searchMember').oninput=render;
- $('txMemberSearchToggle').onclick=()=>{
-  const field=$('txMemberSearch');
-  field.classList.toggle('hidden');
-  if(!field.classList.contains('hidden')) {
-    field.focus();
-  } else {
-    field.value='';
-    render();
-  }
-};
-
+  
 $('txMemberSearch').oninput=render;
 $('memberRows').onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;const m=db.members.find(x=>x.id===b.dataset.id);if(!m)return;try{if(b.dataset.action==='toggle'){const {error}=await sb.from('members').update({active:m.archived}).eq('id',m.id);if(error)throw error;await loadAdminData();}if(b.dataset.action==='pin'){const p=prompt('Nouveau PIN à 4 chiffres');if(p===null)return;if(!/^\d{4}$/.test(p)){alert('Le PIN doit contenir 4 chiffres.');return}await callMemberService({action:'reset_pin',member_id:m.id,phone:m.phone,pin:p});alert('PIN du membre modifié sur Supabase.');}}catch(err){alert('Action impossible : '+err.message)}};
 $('txType').onchange=()=>{$('loanFields').classList.toggle('hidden',$('txType').value!=='Crédit');$('repayFields').classList.toggle('hidden',$('txType').value!=='Remboursement');$('txAmount').readOnly=$('txType').value==='Remboursement'};
