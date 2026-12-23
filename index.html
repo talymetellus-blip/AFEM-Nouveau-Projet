@@ -1433,20 +1433,34 @@ $('memberHistoryNav').onclick = e => {
 $('memberForm').onsubmit=async e=>{e.preventDefault();const name=$('newName').value.trim(),phone=$('newPhone').value.trim(),pin=$('newPin').value;if(!name||!phone||!/^[0-9]{4}$/.test(pin)){alert('Vérifiez le nom, le téléphone et le PIN à 4 chiffres.');return}try{await callMemberService({action:'create_member',full_name:name,phone,pin});e.target.reset();await loadAdminData();alert('Membre créé et PIN sécurisé enregistré sur Supabase.');}catch(err){alert('Création impossible : '+err.message)}};
 $('searchMember').oninput=render;
   
-$('txMemberSearch').oninput=()=>{
+ $('txMemberSearch').oninput=()=>{
   const q=$('txMemberSearch').value.trim().toLowerCase();
-  const selected=$('txMember').value;
   const matches=db.members.filter(m=>
     !m.archived &&
-    (String(m.name||'')+' '+String(m.phone||'')).toLowerCase().includes(q)
+    (String(m.name||'')+' '+String(m.phone||''))
+      .toLowerCase().includes(q)
   );
 
-  $('txMember').innerHTML='<option value="">Chwazi yon manm</option>'+
-    matches.map(m=>`<option value="${m.id}">${safe(m.name)} — ${safe(m.phone)}</option>`).join('');
+  $('txMemberResults').innerHTML=!q?'':
+    matches.length
+    ? matches.map(m=>`
+      <button type="button" class="btn light"
+        data-member-id="${m.id}">
+        ${safe(m.name)} — ${safe(m.phone)}
+      </button>
+    `).join('')
+    : '<p>Aucun membre trouvé.</p>';
+};
 
-  if(matches.some(m=>m.id===selected)){
-    $('txMember').value=selected;
-  }
+$('txMemberResults').onclick=e=>{
+  const b=e.target.closest('[data-member-id]');
+  if(!b)return;
+
+  $('txMember').value=b.dataset.memberId;
+  $('txMemberResults').innerHTML=
+    '<p>Membre sélectionné : '+
+    safe(db.members.find(m=>m.id===b.dataset.memberId)?.name||'')+
+    '</p>';
 };
 $('memberRows').onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;const m=db.members.find(x=>x.id===b.dataset.id);if(!m)return;try{if(b.dataset.action==='toggle'){const {error}=await sb.from('members').update({active:m.archived}).eq('id',m.id);if(error)throw error;await loadAdminData();}if(b.dataset.action==='pin'){const p=prompt('Nouveau PIN à 4 chiffres');if(p===null)return;if(!/^\d{4}$/.test(p)){alert('Le PIN doit contenir 4 chiffres.');return}await callMemberService({action:'reset_pin',member_id:m.id,phone:m.phone,pin:p});alert('PIN du membre modifié sur Supabase.');}}catch(err){alert('Action impossible : '+err.message)}};
 $('txType').onchange=()=>{$('loanFields').classList.toggle('hidden',$('txType').value!=='Crédit');$('repayFields').classList.toggle('hidden',$('txType').value!=='Remboursement');$('txAmount').readOnly=$('txType').value==='Remboursement'};
