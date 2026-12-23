@@ -280,7 +280,8 @@ type="button" style="width:100%;margin-top:8px">
 </button>
     <form id="txForm">
       <div class="field">
-       <button type="button" class="btn light" id="txMemberSearchToggle">
+       <button type="button" class="btn light"
+onclick="document.getElementById('txMemberSearch').classList.toggle('hidden')">
   🔍 Rechercher un membre
 </button>
 <input id="txMemberSearch" class="hidden" type="search"
