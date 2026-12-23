@@ -275,10 +275,14 @@ type="button" style="width:100%;margin-top:8px">
 
   <div class="panel">
     <h2>➕ Anrejistre yon operasyon</h2>
-<button type="button" onclick="alert('Operasyon an atant: ' + afemGetPending().length)">
+ 
+  <button type="button" class="btn" id="refreshPendingTransactions">
   🔎 Verifye operasyon an atant
 </button>
-    <form id="txForm">
+
+<div id="pendingTransactionsBox" style="margin-top:15px; overflow-x:auto;">
+  <p class="muted">Klike sou bouton an pou verifye operasyon ki an atant.</p>
+</div>  <form id="txForm">
       <div class="field">
        <button type="button" class="btn light"
 onclick="document.getElementById('txMemberSearch').classList.toggle('hidden')">
