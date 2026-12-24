@@ -675,7 +675,17 @@ const TYPE_TO_DB={'Dépôt':'depot','Retrait':'retrait','Crédit':'pret','Rembou
 let db={members:[],transactions:[],cash:[],funds:[],openingCash:0,rate:4};
 let role='admin',activeMember=null,sessionUser=null;
 function mapTx(t){return {id:t.id,memberId:t.member_id,type:TYPE_FROM_DB[t.type]||t.type,amount:Number(t.amount),date:dateLabel(t.transaction_date),note:t.note||'',principal:Number(t.capital_amount||0),interest:Number(t.interest_amount||0),penalty:Number(t.penalty_amount||0),rate:null,status:t.status||'approved'};}
-function balance(id){return db.transactions.filter(t=>t.memberId===id&&t.status!=='rejected'&&!t.cancelled).reduce((s,t)=>s+(t.type==='Dépôt'?+t.amount:t.type==='Retrait'?-t.amount:0),0)}
+  function balance(id){
+  return db.transactions
+    .filter(t =>
+      t.memberId===id &&
+      t.status==='approved' &&
+      !t.cancelled
+    )
+    .reduce((s,t)=>
+      s+(t.type==='Dépôt'?+t.amount:
+      t.type==='Retrait'?-t.amount:0),0);
+}
 function cashBal(){return Number(db.openingCash||0)+db.cash.reduce((s,c)=>s+(c.direction==='Entrée'?+c.amount:-c.amount),0)}
 function fundBal(k){return db.funds.filter(f=>f.kind===k).reduce((s,f)=>s+(f.direction==='Entrée'?+f.amount:-f.amount),0)}
 function activeTx(){return db.transactions.filter(t=>t.status!=='rejected'&&!t.cancelled)}
