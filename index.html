@@ -907,7 +907,7 @@ async function loadAdminData(){
  ]);
  for(const r of [mr,tr,cr,fr,sr])if(r.error)throw r.error;
  db.members=(mr.data||[]).map(m=>({id:m.id,name:m.full_name,phone:m.phone,archived:m.active===false,createdAt:m.created_at}));
- db.transactions=(tr.data||[]).filter(t=>t.status!=='rejected').map(mapTx);
+ db.transactions=(tr.data||[]).map(mapTx);
  db.cash=(cr.data||[]).map(c=>({id:c.id,direction:c.operation,amount:Number(c.amount),date:dateLabel(c.operation_date),note:c.note||''}));
  db.funds=(fr.data||[]).map(f=>({id:f.id,kind:f.fund_type,direction:f.direction,amount:Number(f.amount),date:dateLabel(f.operation_date),note:f.note||''}));
  db.openingCash=Number(sr.data?.opening_cash||0);db.rate=Number(sr.data?.loan_rate||4);
@@ -915,6 +915,129 @@ async function loadAdminData(){
  render();
 }
  
+
+// AFEM - VALIDASYON OPERASYON KI AN ATANT
+async function loadPendingTransactions() {
+  const box = $('pendingTransactionsBox');
+  const refreshButton = $('refreshPendingTransactions');
+  if (!box) return;
+
+  if (afemOfflineSession) {
+    box.innerHTML = '<p class="empty">Validasyon operasyon mande koneksyon entènèt ak Supabase.</p>';
+    return;
+  }
+
+  box.innerHTML = '<p class="muted">Chajman operasyon an atant...</p>';
+  if (refreshButton) refreshButton.disabled = true;
+
+  try {
+    const { data: { user }, error: userError } = await sb.auth.getUser();
+    if (userError) throw userError;
+    if (!user) throw new Error('Administratè a dwe konekte sou entènèt.');
+
+    const { data, error } = await sb
+      .from('transactions')
+      .select('id,member_id,type,amount,transaction_date,note,status,created_at')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+
+    const rows = data || [];
+    if (!rows.length) {
+      box.innerHTML = '<p class="empty">Pa gen operasyon an atant.</p>';
+      return;
+    }
+
+    box.innerHTML = `
+      <h3>Operasyon k ap tann validasyon (${rows.length})</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Dat</th><th>Manm</th><th>Kalite</th><th>Montan (G)</th><th>Nòt</th><th>Aksyon</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(t => {
+              const member = db.members.find(m => m.id === t.member_id);
+              const memberName = member ? member.name : 'Manm pa jwenn';
+              const typeName = TYPE_FROM_DB[t.type] || t.type || '—';
+              return `<tr>
+                <td>${safe(dateLabel(t.transaction_date || t.created_at))}</td>
+                <td>${safe(memberName)}</td>
+                <td>${safe(typeName)}</td>
+                <td>${safe(money(t.amount))}</td>
+                <td>${safe(t.note || '—')}</td>
+                <td><div class="action-group">
+                  <button type="button" class="btn" data-pending-action="approve" data-id="${safe(t.id)}">Apwouve</button>
+                  <button type="button" class="btn red" data-pending-action="reject" data-id="${safe(t.id)}">Rejte</button>
+                </div></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } catch (err) {
+    box.innerHTML = `<p class="empty">Operasyon yo pa chaje: ${safe(err.message || 'Erè enkoni')}</p>`;
+  } finally {
+    if (refreshButton) refreshButton.disabled = false;
+  }
+}
+
+if ($('refreshPendingTransactions')) {
+  $('refreshPendingTransactions').addEventListener('click', loadPendingTransactions);
+}
+
+if ($('pendingTransactionsBox')) {
+  $('pendingTransactionsBox').addEventListener('click', async e => {
+    const button = e.target.closest('button[data-pending-action]');
+    if (!button) return;
+
+    const transactionId = button.dataset.id;
+    const action = button.dataset.pendingAction;
+    if (!transactionId || !['approve', 'reject'].includes(action)) return;
+
+    if (afemOfflineSession) {
+      alert('Konekte sou entènèt pou valide operasyon an.');
+      return;
+    }
+
+    if (action === 'approve' && !confirm('Èske ou konfime ou vle APWOUVE operasyon sa a?')) return;
+
+    let rejectionReason = null;
+    if (action === 'reject') {
+      rejectionReason = prompt('Ekri rezon rejè operasyon an:');
+      if (rejectionReason === null) return;
+      rejectionReason = rejectionReason.trim();
+      if (!rejectionReason) {
+        alert('Ou dwe bay yon rezon pou rejte operasyon an.');
+        return;
+      }
+      if (!confirm('Èske ou konfime ou vle REJTE operasyon sa a?')) return;
+    }
+
+    button.disabled = true;
+    try {
+      const { data: { user }, error: userError } = await sb.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error('Administratè a pa konekte.');
+
+      const { error } = await sb.rpc('admin_review_transaction', {
+        p_transaction_id: transactionId,
+        p_decision: action === 'approve' ? 'approved' : 'rejected',
+        p_rejected_reason: rejectionReason
+      });
+      if (error) throw error;
+
+      alert(action === 'approve' ? 'Operasyon an apwouve.' : 'Operasyon an rejte.');
+      await loadAdminData();
+      await loadPendingTransactions();
+    } catch (err) {
+      alert('Validasyon an echwe: ' + (err.message || 'Erè enkoni'));
+      button.disabled = false;
+    }
+  });
+}
+
 async function loadSavingsRateHistory(){
   const box = $('savingsRateHistory');
   if (!box) return;
@@ -1351,9 +1474,10 @@ async function addAfemRule(){
 function renderMemberHistory() {
   if (!activeMember) return;
 
+  // Kenbe operasyon rejte yo nan istwa manm nan pou transparans.
+  // Yo deja eskli nan balance() ak activeTx(), kidonk yo pa konte nan balans.
   const rows = db.transactions.filter(t =>
     t.memberId === activeMember.id &&
-    t.status !== 'rejected' &&
     !t.cancelled
   );
 
@@ -1371,9 +1495,13 @@ function renderMemberHistory() {
     ? filtered.map(t => `
       <tr>
         <td>${safe(t.date)}</td>
-        <td>${operationBadge(t.type)}</td>
+        <td>
+          ${operationBadge(t.type)}
+          ${t.status === 'rejected' ? '<span style="display:inline-block;margin-left:6px;padding:3px 7px;border-radius:6px;background:#fff0ee;color:#9a3029;font-size:11px;font-weight:800">REJETE</span>' : ''}
+          ${t.status === 'pending' ? '<span style="display:inline-block;margin-left:6px;padding:3px 7px;border-radius:6px;background:#fff8e6;color:#80651c;font-size:11px;font-weight:800">AN ATANT</span>' : ''}
+        </td>
         <td><b>${money(t.amount)} G</b></td>
-        <td>${safe(t.note)}</td>
+        <td>${safe(t.note)}${t.status === 'rejected' ? '<br><small style="color:#9a3029">Operasyon sa a pa konte nan balans ou.</small>' : ''}</td>
       </tr>
     `).join('')
     : '<tr><td colspan="4" class="empty">Aucune opération dans cette catégorie.</td></tr>';
@@ -2224,138 +2352,6 @@ document.addEventListener('visibilitychange', () => {
 });
 </script>
 <script>
- // AFEM - VALIDASYON OPERASYON AN ATANT
-
-async function loadPendingTransactions() {
-  const box = $('pendingTransactionsBox');
-  const btn = $('refreshPendingTransactions');
-
-  if (!box) return;
-
-  if (btn) btn.disabled = true;
-  box.innerHTML = '<p>Chajman operasyon an atant...</p>';
-
-  try {
-    const { data: transactions, error } = await sb
-      .from('transactions')
-      .select('id,member_id,type,amount,transaction_date,note,created_at')
-      .eq('status', 'pending')
-      .order('created_at', { ascending: true });
-
-    if (error) throw error;
-
-    if (!transactions || transactions.length === 0) {
-      box.innerHTML = '<p>✅ Pa gen operasyon an atant.</p>';
-      return;
-    }
-
-    const memberIds = [...new Set(transactions.map(t => t.member_id))];
-
-    const { data: members, error: memberError } = await sb
-      .from('members')
-      .select('id,full_name,phone')
-      .in('id', memberIds);
-
-    if (memberError) throw memberError;
-
-    const memberMap = {};
-    (members || []).forEach(m => {
-      memberMap[m.id] = m;
-    });
-
-    box.innerHTML = `
-      <h3>Operasyon k ap tann validasyon</h3>
-      <div class="tablewrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Manm</th>
-              <th>Kalite</th>
-              <th>Montan</th>
-              <th>Dat</th>
-              <th>Nòt</th>
-              <th>Aksyon</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${transactions.map(t => {
-              const m = memberMap[t.member_id] || {};
-              return `
-                <tr>
-                  <td>${safe(m.full_name || 'Manm enkoni')}</td>
-                  <td>${safe(t.type)}</td>
-                  <td>${money(t.amount)} G</td>
-                  <td>${safe(dateLabel(t.transaction_date))}</td>
-                  <td>${safe(t.note || '—')}</td>
-                  <td>
-                    <button type="button" class="btn"
-                      data-review="approved"
-                      data-id="${safe(t.id)}">
-                      Apwouve
-                    </button>
-                    <button type="button" class="btn light"
-                      data-review="rejected"
-                      data-id="${safe(t.id)}">
-                      Rejte
-                    </button>
-                  </td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
-
-  } catch (error) {
-    box.innerHTML = '<p>Erè: ' + safe(error.message) + '</p>';
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-$('refreshPendingTransactions').onclick = loadPendingTransactions;
-
-$('pendingTransactionsBox').onclick = async function(e) {
-  const button = e.target.closest('button[data-review]');
-  if (!button) return;
-
-  const id = button.dataset.id;
-  const decision = button.dataset.review;
-
-  if (decision === 'approved' &&
-      !confirm('Èske ou konfime apwobasyon operasyon sa a?')) return;
-
-  let reason = null;
-
-  if (decision === 'rejected') {
-    reason = prompt('Ekri rezon rejè a:');
-    if (!reason || !reason.trim()) return;
-  }
-
-  button.disabled = true;
-
-  try {
-    const { error } = await sb.rpc('admin_review_transaction', {
-      p_transaction_id: id,
-      p_decision: decision,
-      p_rejected_reason: reason
-    });
-
-    if (error) throw error;
-
-    alert(decision === 'approved'
-      ? 'Operasyon an apwouve avèk siksè.'
-      : 'Operasyon an rejte.');
-
-    await loadAdminData();
-    await loadPendingTransactions();
-
-  } catch (error) {
-    alert('Validasyon an echwe: ' + error.message);
-    button.disabled = false;
-  }
-};
 // AFEM - MESSAGES VOCAUX
 
 let afemRecorder = null;
