@@ -413,7 +413,13 @@ placeholder="Tape non oswa telefòn manm lan..." autocomplete="off">
 <section id="messages" class="page hidden">
   <h1>✉️ Messages des membres</h1>
   <button type="button" onclick="loadAdminMessages()">Actualiser</button>
-  <div id="adminMessages"></div>
+
+<button type="button" onclick="afemActivateMessageSound()"
+  style="margin:10px 0;padding:10px 15px;background:#123c2d;color:white;border:0;border-radius:10px">
+  🔔 Activer le son des messages
+</button>
+
+<div id="adminMessages"></div>
 </section>
 </main>
     <section id="memberMain" class="hidden" style="display:none;max-width:900px;margin:20px auto;padding:12px">
