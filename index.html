@@ -2474,14 +2474,28 @@ if (voiceRecordBtn && voiceStopBtn && voiceStatus) {
             });
 
           if (uploadError) throw uploadError;
+ const { data: savedVoice, error: saveError } = await sb
+  .from('member_voice_messages')
+  .insert({
+    member_id: activeMember.id,
+    sender_role: 'member',
+    storage_path: filePath
+  })
+  .select('id')
+  .single();
 
-          const { error: saveError } = await sb
-            .from('member_voice_messages')
-            .insert({
-              member_id: activeMember.id,
-              sender_role: 'member',
-              storage_path: filePath
-            });
+if (saveError) {
+  await sb.storage.from('voice-messages').remove([filePath]);
+  throw saveError;
+}
+
+const { error: pushError } = await sb.functions.invoke('afem-push-', {
+  body: { voice_message_id: savedVoice.id }
+});
+
+if (pushError) {
+  console.error('AFEM voice push:', pushError);
+}
 
           if (saveError) {
             await sb.storage.from('voice-messages').remove([filePath]);
