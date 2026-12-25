@@ -1975,7 +1975,37 @@ async function loadMemberMessages() {
   }
 }
 
+let afemSoundEnabled = false;
+let afemAudioContext = null;
 
+function afemPlayMessageSound() {
+  if (!afemSoundEnabled || !afemAudioContext) return;
+
+  const oscillator = afemAudioContext.createOscillator();
+  const gain = afemAudioContext.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(afemAudioContext.destination);
+
+  oscillator.frequency.value = 880;
+  gain.gain.value = 0.15;
+
+  oscillator.start();
+  oscillator.stop(afemAudioContext.currentTime + 0.25);
+}
+
+function afemActivateMessageSound() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  if (!afemAudioContext) {
+    afemAudioContext = new AudioContextClass();
+  }
+
+  afemAudioContext.resume();
+  afemSoundEnabled = true;
+  afemPlayMessageSound();
+}
 $('memberMessageForm').onsubmit = async e => {
   e.preventDefault();
 
