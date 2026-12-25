@@ -1968,7 +1968,7 @@ async function loadMemberMessages() {
           </div>`;
       })
     );
- 
+     box.innerHTML = rendered.join('');
   } catch (error) {
     console.error('AFEM messages:', error);
     box.textContent = 'Erreur : ' + error.message;
