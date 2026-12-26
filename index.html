@@ -2165,16 +2165,13 @@ box.querySelectorAll('.adminReplyForm').forEach(form => {
 }
  let adminVoiceRecorder = null;
 let adminVoiceBusy = false;
-
-async function adminRecordVoice(memberId, button) {
+ async function adminRecordVoice(memberId, button) {
   if (adminVoiceBusy) return;
 
   if (adminVoiceRecorder &&
       adminVoiceRecorder.state === 'recording') {
     if (adminVoiceRecorder.voiceButton === button) {
       adminVoiceRecorder.stop();
-    } else {
-      alert('Fini anrejistreman ki deja kòmanse a.');
     }
     return;
   }
@@ -2204,11 +2201,8 @@ async function adminRecordVoice(memberId, button) {
     };
 
     recorder.onstop = async () => {
-      adminVoiceBusy = true;
       button.disabled = true;
       button.textContent = 'Envoi en cours...';
-
-      stream.getTracks().forEach(track => track.stop());
 
       try {
         const blob = new Blob(chunks, {
@@ -2231,35 +2225,56 @@ async function adminRecordVoice(memberId, button) {
           });
 
         if (uploadError) throw uploadError;
-const { data: savedVoice, error: saveError } = await sb
-  .from('member_voice_messages')
-  .insert({
-    member_id: memberId,
-    sender_role: 'admin',
-    storage_path: path
-  })
-  .select('id')
-  .single();
 
-if (saveError) throw saveError;
+        const { data: savedVoice, error: saveError } = await sb
+          .from('member_voice_messages')
+          .insert({
+            member_id: memberId,
+            sender_role: 'admin',
+            storage_path: path
+          })
+          .select('id')
+          .single();
 
-const { error: pushError } = await sb.functions.invoke('afem-push-', {
-  body: { voice_message_id: savedVoice.id }
-});
+        if (saveError) throw saveError;
 
-if (pushError) {
-  console.error('AFEM voice push:', pushError);
-}
+        const { error: pushError } = await sb.functions.invoke('afem-push-', {
+          body: { voice_message_id: savedVoice.id }
+        });
 
-await loadAdminMessages();
-alert('Mesaj vwa a voye.');
-         
+        if (pushError) {
+          console.error('AFEM voice push:', pushError);
+        }
+
+        await loadAdminMessages();
+        alert('Mesaj vwa a voye.');
+
+      } catch (error) {
+        alert('Erè voye vwa: ' + error.message);
+      } finally {
+        if (stream) {
+          stream.getTracks().forEach(track => track.stop());
+        }
+
+        adminVoiceRecorder = null;
+        adminVoiceBusy = false;
+        button.disabled = false;
+        button.textContent = '🎙️ Voye mesaj vwa';
+      }
+    };
+
+    recorder.start();
+    button.textContent = '⏹️ Sispann anrejistreman';
+
   } catch (error) {
     if (stream) {
       stream.getTracks().forEach(track => track.stop());
     }
+
     adminVoiceRecorder = null;
     adminVoiceBusy = false;
+    button.disabled = false;
+    button.textContent = '🎙️ Voye mesaj vwa';
     alert('Erè mikwo: ' + error.message);
   }
 }
