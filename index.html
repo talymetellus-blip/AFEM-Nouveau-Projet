@@ -2168,7 +2168,10 @@ box.querySelectorAll('.adminReplyForm').forEach(form => {
 let adminVoiceBusy = false;
  async function adminRecordVoice(memberId, button) {
   alert('Fonksyon an lanse');
-  if (adminVoiceBusy) return;
+  if (adminVoiceBusy) {
+  alert('Anrejistreman deja okipe.');
+  return;
+  }
 
   if (adminVoiceRecorder &&
       adminVoiceRecorder.state === 'recording') {
