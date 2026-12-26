@@ -2153,7 +2153,7 @@ box.querySelectorAll('.adminReplyForm').forEach(form => {
   button.textContent = '🎙️ Voye mesaj vwa';
 
   button.addEventListener('click', () => {
-   alert('Bouton vwa a byen reponn.');
+   
     adminRecordVoice(form.dataset.memberId, button);
   });
 
@@ -2167,9 +2167,8 @@ box.querySelectorAll('.adminReplyForm').forEach(form => {
  let adminVoiceRecorder = null;
 let adminVoiceBusy = false;
  async function adminRecordVoice(memberId, button) {
-  alert('Fonksyon an lanse');
   if (adminVoiceBusy) {
-  alert('Anrejistreman deja okipe.');
+ 
   return;
   }
 
