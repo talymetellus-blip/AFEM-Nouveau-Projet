@@ -2167,12 +2167,7 @@ box.querySelectorAll('.adminReplyForm').forEach(form => {
  let adminVoiceRecorder = null;
 let adminVoiceBusy = false;
  async function adminRecordVoice(memberId, button) {
-  if (adminVoiceBusy) {
- 
-  return;
-  }
-
-  if (adminVoiceRecorder &&
+     if (adminVoiceRecorder &&
       adminVoiceRecorder.state === 'recording') {
     if (adminVoiceRecorder.voiceButton === button) {
       adminVoiceRecorder.stop();
@@ -2180,6 +2175,7 @@ let adminVoiceBusy = false;
     return;
   }
 
+  if (adminVoiceBusy) return;
   let stream = null;
 
   try {
