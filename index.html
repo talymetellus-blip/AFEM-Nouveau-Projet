@@ -2190,7 +2190,20 @@ let adminVoiceBusy = false;
       audio: true
     });
 
-    const recorder = new MediaRecorder(stream);
+     let mimeType = '';
+const formats = ['audio/webm', 'audio/mp4', 'audio/ogg'];
+
+for (const format of formats) {
+  if (MediaRecorder.isTypeSupported(format)) {
+    mimeType = format;
+    break;
+  }
+}
+
+const recorder = new MediaRecorder(
+  stream,
+  mimeType ? { mimeType } : undefined
+);
     const chunks = [];
 
     adminVoiceRecorder = recorder;
