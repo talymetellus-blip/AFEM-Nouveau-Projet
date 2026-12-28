@@ -443,7 +443,30 @@ placeholder="Tape non oswa telefòn manm lan..." autocomplete="off">
     <h3>Istorik to enterè yo</h3>
     <div id="savingsRateHistory">Chajman...</div>
   </div>
-</section>
+  <div class="panel" id="adminPasswordPanel">
+    <h2>🔐 Sécurité — Mot de passe administrateur</h2>
+    <p class="lead">Chanje modpas administratè a an sekirite.</p>
+
+    <form id="adminPasswordForm">
+      <div class="field">
+        <label>Ancien mot de passe</label>
+        <input id="currentAdminPassword" type="password" required autocomplete="current-password">
+      </div>
+
+      <div class="field">
+        <label>Nouveau mot de passe</label>
+        <input id="newAdminPassword" type="password" minlength="8" required autocomplete="new-password">
+      </div>
+
+      <div class="field">
+        <label>Confirmer le nouveau mot de passe</label>
+        <input id="confirmAdminPassword" type="password" minlength="8" required autocomplete="new-password">
+      </div>
+
+      <button class="btn gold" type="submit">Changer le mot de passe</button>
+      <div id="adminPasswordStatus" class="lead" style="margin-top:10px"></div>
+    </form>
+  </div> </section>
 <div class="footer">AFEM — Économie collective au service de l’avenir.</div>
 <section id="messages" class="page hidden">
   <h1>✉️ Messages des membres</h1>
