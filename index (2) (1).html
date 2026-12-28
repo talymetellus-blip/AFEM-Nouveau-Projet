@@ -1,0 +1,2692 @@
+ <!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AFEM">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#123c2d">
+ <link rel="manifest" href="./manifest.json">
+<title>AFEM — Gestion connectée Supabase</title>
+ 
+<style>
+:root{--g:#123c2d;--g2:#1d5942;--gold:#c9a64b;--cream:#f7f6f0;--ink:#203129;--muted:#718078;--line:#e4e9e3;--red:#a63832;--blue:#28618a;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f1;color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,var(--g),var(--g2));color:white;padding:15px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #102e2226}
+.top{display:flex;align-items:center;gap:11px;max-width:1100px;margin:auto}.logo{width:44px;height:44px;border:2px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:20px}.brand{font-weight:850}.sub{font-size:11px;color:#e7e4d7}.status{margin-left:auto;font-size:11px;color:#f5e9bd}.logout{background:#ffffff20;border:1px solid #ffffff66;color:#fff;border-radius:8px;padding:8px}
+main{max-width:1100px;margin:18px auto;padding:0 14px 40px}.notice{background:#fff8e6;border:1px solid #ead9a8;color:#66521d;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.45;margin-bottom:15px}
+.login-gate{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,var(--g),var(--g2))}.login-card{width:min(100%,430px);background:white;border-radius:18px;padding:24px;box-shadow:0 18px 50px #071d1480}.login-card h1{margin:0;color:var(--g)}.login-logo{width:58px;height:58px;border:2px solid var(--gold);border-radius:16px;display:grid;place-items:center;color:var(--gold);background:var(--g);font-size:25px;font-weight:900;margin-bottom:14px}
+.role-choice{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.role-choice button{border:1px solid #d9e5dc;background:#edf3ee;color:var(--g);border-radius:10px;padding:12px 8px;font-weight:800}.role-choice button.active{background:var(--g);color:#fff}
+.field{display:flex;flex-direction:column;gap:5px;margin:9px 0}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #d7e0d8;border-radius:9px;padding:11px;font:inherit;background:#fff;color:var(--ink)}
+.btn{border:0;border-radius:9px;background:var(--g);color:white;padding:10px 14px;font-weight:750;cursor:pointer}.btn.gold{background:var(--gold);color:#17291f}.btn.light{background:#edf3ee;color:var(--g);border:1px solid #d9e5dc}.btn.red{background:var(--red)}.btn:disabled{opacity:.55}
+.nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--g);padding:9px 12px;border-radius:9px;font-weight:700}.nav button.active{background:var(--g);color:#fff}
+#memberHistoryNav {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 8px;
+  padding: 8px 0 12px;
+}
+
+#memberHistoryNav button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  min-width: 105px;
+}
+ h1{font-size:23px;margin:8px 0 4px;color:var(--g)}h2{font-size:16px;margin:0 0 12px;color:var(--g)}.lead{color:var(--muted);font-size:13px;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 2px 8px #173c2810}.panel{margin-top:14px}.metric{font-size:12px;color:var(--muted)}.value{font-size:22px;font-weight:850;color:var(--g);margin-top:6px}.goldtxt{color:#94721d}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:150px}
+table{width:100%;min-width:620px;border-collapse:separate;border-spacing:0;font-size:14px;line-height:1.45;background:#fff}
+th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:#42564a;background:#f0f4ef;font-size:12px;font-weight:850;text-transform:uppercase;letter-spacing:.035em;white-space:nowrap}
+tbody tr:nth-child(even){background:#fbfcfa}
+tbody tr:hover{background:#f3f7f2}
+td{color:#263a2f;font-weight:550}
+.tablewrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.tablewrap table{border:0}
+.tablewrap th:first-child{border-top-left-radius:10px}
+.tablewrap th:last-child{border-top-right-radius:10px}
+.empty{text-align:center!important;color:var(--muted)!important;padding:24px!important;font-weight:500}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:20px;background:#eaf2ec;color:var(--g);padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.op-badge{display:inline-flex;align-items:center;gap:7px;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:850;white-space:nowrap}
+.op-depot{background:#e7f4eb;color:#17613a}.op-credit{background:#e9f1fb;color:#245b91}
+.op-remboursement{background:#fff4dc;color:#8a6410}.op-retrait{background:#fdecea;color:#a13b32}
+.action-group{display:flex;gap:6px;flex-wrap:wrap;min-width:190px}
+.action-group .btn{padding:8px 10px;font-size:12px;white-space:nowrap}
+@media(max-width:700px){
+ table{min-width:590px;font-size:13px}
+ th,td{padding:12px 10px}
+ .tablewrap{margin-top:8px}
+ .action-group{min-width:180px}
+ /* Mobile member list: show each member as a readable card, no sideways scrolling */
+ #members .tablewrap:has(#memberRows){overflow-x:visible;border:0;border-radius:0}
+ #members table:has(#memberRows){min-width:0;width:100%;display:block;background:transparent}
+ #members table:has(#memberRows) thead{display:none}
+ #members table:has(#memberRows) tbody{display:grid;gap:10px}
+ #members table:has(#memberRows) tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 2px 7px #173c2810}
+ #members table:has(#memberRows) tbody td{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:7px 0;border:0;white-space:normal;min-width:0}
+ #members table:has(#memberRows) tbody td::before{content:attr(data-label);font-size:11px;font-weight:850;color:var(--muted);text-transform:uppercase;flex:0 0 92px}
+ #members table:has(#memberRows) tbody td:last-child{display:block;padding-top:10px;margin-top:5px;border-top:1px solid var(--line)}
+ #members table:has(#memberRows) tbody td:last-child::before{display:block;margin-bottom:8px}
+ #members table:has(#memberRows) .action-group{min-width:0;display:flex;gap:6px;flex-wrap:wrap}
+ #members table:has(#memberRows) .action-group .btn{flex:1 1 auto}
+}.hidden{display:none!important}.error{background:#fff0ee;color:#9a3029;border:1px solid #f0c5c0;padding:10px;border-radius:9px;font-size:13px;margin:10px 0}.success{background:#eaf6ed;color:#17613a;border:1px solid #b9dfc3;padding:10px;border-radius:9px;font-size:13px;margin:10px 0}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.member-hero{background:linear-gradient(120deg,var(--g),var(--g2));color:white;border-radius:15px;padding:18px}.member-hero h1{color:white}.member-hero .value{color:#f4df9e}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.value{font-size:19px}.status{display:none}main{padding-left:10px;padding-right:10px}}
+
+/* AFEM member identification: high-visibility number */
+.member-code-badge{display:inline-flex;align-items:center;justify-content:center;background:#123c2d;color:#f5d982;border:1px solid #c9a64b;border-radius:9px;padding:7px 12px;font-weight:900;font-size:15px;letter-spacing:.6px;white-space:nowrap;min-width:74px}
+@media(max-width:700px){
+ #members .tablewrap:has(#memberRows){overflow:visible!important}
+ #members table:has(#memberRows){display:block!important;min-width:0!important;width:100%!important}
+ #members table:has(#memberRows) tbody tr{display:block!important}
+ #members table:has(#memberRows) tbody td[data-label="N° AFEM"]{display:flex!important;align-items:center!important;justify-content:space-between!important}
+ #members table:has(#memberRows) tbody td[data-label="N° AFEM"]::before{content:"N° AFEM";display:block!important}
+}
+</style>
+</head>
+<body>
+ <section id="loginGate" class="login-gate">
+  <div class="login-card">
+
+    <div class="login-logo">
+      <img src="./icon-192.png" alt="AFEM"
+        style="width:100%;height:100%;object-fit:contain;border-radius:12px;">
+    </div>
+
+    <h1>AFEM</h1>
+    <p class="lead">Application Financière d’Économie Moderne</p>
+
+    <h2>Choisir votre espace</h2>
+
+    <div class="role-choice">
+      <button id="adminRole" class="active" type="button">
+        👑 Administrateur
+      </button>
+      <button id="memberRole" type="button">
+        👤 Espace membre
+      </button>
+      <button id="publicRole" type="button">
+        📖 Découvrir AFEM
+      </button>
+    </div>
+
+      <form id="loginForm" autocomplete="off" novalidate>
+
+      <div class="field" id="adminEmailWrap">
+        <label>E-mail administrateur</label>
+        <input id="adminEmail" type="email"
+          autocomplete="username" required
+          placeholder="Votre e-mail administrateur">
+      </div>
+
+      <div class="field hidden" id="phoneWrap">
+        <label>Téléphone du membre</label>
+        <input id="loginPhone" inputmode="tel"
+          placeholder="Téléphone">
+      </div>
+
+      <div class="field">
+        <label id="passLabel">Mot de passe administrateur</label>
+        <input id="loginPass" type="password" required
+          autocomplete="current-password"
+          placeholder="Mot de passe / PIN à 4 chiffres">
+      </div>
+
+      <button class="btn" id="loginBtn" style="width:100%">
+        Entrer comme administrateur
+      </button>
+
+    <button class="btn light" id="offlineLoginBtn"
+type="button" style="width:100%;margin-top:8px">
+🔐 Connexion administrateur hors ligne
+    </button>  <div id="loginError" class="error hidden"></div>
+    </form>
+
+    <div id="publicPanel" class="hidden">
+
+      <h2>Bienvenue chez AFEM</h2>
+
+      <p>
+        Découvrez AFEM et consultez notre règlement
+        avant de devenir membre.
+      </p>
+
+      <button class="btn" id="readRulesBtn"
+        type="button" style="width:100%">
+        📖 Lire le règlement AFEM
+      </button>
+
+      <button class="btn" id="registerBtn"
+        type="button" style="width:100%;margin-top:10px">
+        📝 Créer mon compte
+      </button>
+<button class="btn light" id="openRequestNotice"
+  type="button" style="width:100%;margin-top:10px">
+  🔔 Suivre ma demande / Mes notifications
+</button>
+      <div id="publicRules" class="hidden"></div>
+
+      <form id="publicRegisterForm" class="hidden">
+
+        <h3>Créer mon compte AFEM</h3>
+
+        <div class="field">
+          <label>Nom complet</label>
+          <input id="newMemberName" type="text"
+            required placeholder="Votre nom complet">
+        </div>
+
+        <div class="field">
+          <label>Numéro de téléphone</label>
+          <input id="newMemberPhone" type="tel"
+            inputmode="tel" required
+            placeholder="Votre téléphone">
+        </div>
+
+        <div class="field">
+          <label>Créer un PIN de 4 chiffres</label>
+          <input id="newMemberPin" type="password"
+            inputmode="numeric" maxlength="4"
+            pattern="[0-9]{4}" required
+            placeholder="4 chiffres">
+        </div>
+
+        <div class="field">
+          <label>Confirmer le PIN</label>
+          <input id="confirmMemberPin" type="password"
+            inputmode="numeric" maxlength="4"
+            pattern="[0-9]{4}" required
+            placeholder="Confirmer les 4 chiffres">
+        </div>
+
+        <label style="display:flex;gap:8px;align-items:center">
+          <input id="acceptAFEMRules" type="checkbox" required>
+          J'accepte le règlement AFEM
+        </label>
+
+        <button class="btn" id="submitRegistration"
+          type="submit" style="width:100%;margin-top:14px">
+          Créer mon compte
+        </button>
+
+        <div id="registrationMessage" class="error hidden"></div>
+
+      </form>
+
+      <p class="notice">
+        Toute nouvelle inscription doit être validée
+        par l'administrateur avant l'accès à l'espace membre.
+      </p>
+
+    </div>
+
+    <div class="notice" style="margin-top:14px;margin-bottom:0">
+      Connexion sécurisée AFEM. Les données sont chargées
+      depuis Supabase. Une connexion Internet est nécessaire
+      pour enregistrer et synchroniser les opérations.
+    </div>
+
+  </div>
+</section>
+
+<div id="app" class="hidden"> <header>
+  <div class="top">
+    <div class="logo">
+      <img src="./icon-192.png" alt="AFEM" style="width:100%;height:100%;object-fit:contain;">
+    </div>
+    <div>
+      <div class="brand">AFEM</div>
+      <div class="sub">Économie collective au service de l’avenir</div>
+    </div>
+    <div class="status" id="who">ADMINISTRATEUR · MODE TEST</div>
+      <button id="notificationBell" class="logout" type="button" onclick="openNotifications()">
+  🔔 <span id="notificationCount">0</span>
+</button>
+<button class="logout" id="activatePush" type="button">🔔 Aktive les notifications</button>
+<button class="logout" id="logout">Déconnexion</button>
+  </div>
+</header>
+<main id="adminMain">
+<div class="notice"><b>AFEM connecté à Supabase.</b> Les membres, opérations, caisse administrative, paramètres et fonds spéciaux sont partagés entre les appareils autorisés. La caisse admin et les fonds spéciaux restent séparés.</div>
+<nav class="nav" id="nav">
+<button class="active" data-page="dashboard">📊 Tableau de bord</button><button data-page="members">👥 Membres</button><button data-page="rules">📜 Règleman AFEM</button> <button data-page="operations">💳 Opérations</button><button data-page="cash">🏦 Caisse admin</button><button data-page="funds">🛟 Fonds spéciaux</button><button data-page="reports">📈 Rapports</button><button data-page="settings">⚙️ Paramètres</button>
+<button data-page="messages">✉️ Messages</button></nav>
+<section id="dashboard" class="page"><h1>📊 Tableau de bord</h1><p class="lead">Gestion • Épargne • Crédit • Développement</p><div class="cards">
+<div class="card"><div class="metric">👥 Membres enregistrés</div><div class="value" id="mCount">0</div></div><div class="card"><div class="metric">💰 Épargne des membres</div><div class="value" id="savings">0,00</div></div><div class="card"><div class="metric">🤝 Crédits accordés</div><div class="value" id="loans">0,00</div></div><div class="card"><div class="metric">🏦 Caisse administration</div><div class="value goldtxt" id="admincash">0,00</div></div>
+</div><div class="panel"><h2>🕘 Dernières opérations</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Membre</th><th>Type</th><th>Montant</th></tr></thead><tbody id="recent"></tbody></table></div></div></section>
+<section id="members" class="page hidden"><h1>👥 Membres</h1><p class="lead">Créer des comptes membres synchronisés sur Supabase avec un PIN sécurisé à 4 chiffres.</p>
+<div class="panel"><h2>➕ Ajouter un membre</h2><form id="memberForm" class="row"><div class="field"><label>N° AFEM</label><input value="Généré automatiquement" disabled aria-label="Numéro AFEM généré automatiquement"></div><div class="field"><label>Statut</label><select id="newMemberStatus"><option value="active">Actif</option><option value="inactive">Inactif</option></select></div><div class="field"><label>Nom complet</label><input id="newName" required></div><div class="field"><label>Téléphone</label><input id="newPhone" required></div><div class="field"><label>PIN (4 chiffres)</label><input id="newPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div><button class="btn">Créer le membre</button></form></div>
+<div class="panel"><h2>🕒 Demandes d’inscription en attente</h2><button class="btn light" id="refreshPendingRequests" type="button">Actualiser les demandes</button><div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Date</th><th>Action</th></tr></thead><tbody id="pendingRegistrationRows"><tr><td colspan="4" class="empty">Chajman demann yo...</td></tr></tbody></table></div></div><div class="panel"><h2>📋 Liste des membres</h2><div class="field"><input id="searchMember" placeholder="Rechercher par N° AFEM, nom ou téléphone"></div><div class="tablewrap"><table><thead><tr><th>N° AFEM</th><th>Nom</th><th>Téléphone</th><th>Épargne</th><th>Statut</th><th>Action</th></tr></thead><tbody id="memberRows"></tbody></table></div></div></section>
+ <section id="rules" class="page hidden">
+  <h1>📜 Règleman AFEM</h1>
+  <p class="lead">Application Financière d’Économie Moderne</p>
+
+  <div class="panel">
+    <h2>Administrasyon règleman yo</h2>
+    <p>Ou kapab ajoute, modifye epi efase règleman AFEM yo isit la.</p>
+
+    <div id="adminRulesList">
+      <p>Chajman règleman yo ap fèt...</p>
+    </div>
+
+    <hr>
+
+    <h3>➕ Ajoute yon nouvo règleman</h3>
+
+    <div class="field">
+      <label for="newRuleTitle">Tit règleman an</label>
+      <input id="newRuleTitle" type="text" placeholder="Tit règleman an">
+    </div>
+
+    <div class="field">
+      <label for="newRuleBody">Kontni règleman an</label>
+      <textarea id="newRuleBody" rows="4" placeholder="Ekri règleman an..."></textarea>
+    </div>
+
+    <button class="btn" type="button" onclick="addAfemRule()">
+      Ajoute règleman an
+    </button>
+  </div>
+</section>
+<section id="operations" class="page hidden">
+  <h1>💳 Opérations des membres</h1>
+  <p class="lead">Depo, retrè, kredi ak ranbousman. Operasyon yo ap pase nan validasyon administrasyon an.</p>
+
+  <div class="panel">
+    <h2>➕ Anrejistre yon operasyon</h2>
+ 
+  <button type="button" class="btn" id="refreshPendingTransactions">
+  🔎 Verifye operasyon an atant
+</button>
+
+<div id="pendingTransactionsBox" style="margin-top:15px; overflow-x:auto;">
+  <p class="muted">Klike sou bouton an pou verifye operasyon ki an atant.</p>
+</div>  <form id="txForm">
+      <div class="field">
+       <button type="button" class="btn light"
+onclick="document.getElementById('txMemberSearch').classList.toggle('hidden')">
+  🔍 Rechercher un membre
+</button>
+<input id="txMemberSearch" class="hidden" type="search"
+placeholder="Tape non oswa telefòn manm lan..." autocomplete="off">
+       <div id="txMemberResults"></div>
+        <label for="txMember">Chwazi manm lan</label>
+        <select id="txMember" required>
+          <option value="">Chwazi yon manm</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="txType">Kalite operasyon</label>
+        
+        <select id="txType" required>
+          <option value="Dépôt">Depo</option>
+          <option value="Retrait">Retrè</option>
+          <option value="Crédit">Kredi</option>
+          <option value="Remboursement">Ranbousman</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="txAmount">Montan (G)</label>
+        <input id="txAmount" type="number" min="0.01" step="0.01" required>
+      </div>
+
+      <div id="loanFields" class="hidden">
+        <div class="field">
+          <label for="rate">To enterè kredi (%)</label>
+          <input id="rate" type="number" min="0" step="0.01" value="4">
+        </div>
+      </div>
+
+      <div id="repayFields" class="hidden">
+        <div class="field">
+          <label for="principal">Kapital ranbouse (G)</label>
+          <input id="principal" type="number" min="0" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label for="interest">Enterè (G)</label>
+          <input id="interest" type="number" min="0" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label for="penalty">Pénalité (G)</label>
+          <input id="penalty" type="number" min="0" step="0.01" value="0">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="txNote">Nòt / Motif</label>
+        <input id="txNote" type="text" placeholder="Ekri detay operasyon an">
+      </div>
+
+      <button class="btn gold" type="submit">Anrejistre operasyon an</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>📋 Istorik operasyon yo</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dat</th>
+            <th>Manm</th>
+            <th>Kalite</th>
+            <th>Montan</th>
+            <th>Nòt</th>
+          </tr>
+        </thead>
+        <tbody id="txRows">
+          <tr><td colspan="5" class="empty">Pa gen operasyon.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+ <section id="cash" class="page hidden">
+ <h1>🏦 Caisse de l’administration</h1><p class="lead">Cette caisse est séparée de l'épargne appartenant aux membres.</p><div class="panel"><div class="metric">Solde administratif</div><div class="value goldtxt" id="cashBalance">0,00</div><form id="cashForm"><div class="row"><div class="field"><label>Mouvement</label><select id="cashDirection"><option>Entrée</option><option>Sortie</option></select></div><div class="field"><label>Montant</label><input id="cashAmount" type="number" min=".01" step=".01" required></div><div class="field"><label>Motif</label><input id="cashNote" required></div><button class="btn gold">Enregistrer</button></div></form></div><div class="panel"><h2>Mouvements de caisse</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Montant</th><th>Motif</th></tr></thead><tbody id="cashRows"></tbody></table></div></div></section>
+<section id="funds" class="page hidden"><h1>🛟 Fonds spéciaux</h1><div class="cards"><div class="card"><div class="metric">Kès sekou</div><div class="value" id="emergency">0,00</div></div><div class="card"><div class="metric">Fon de dè</div><div class="value" id="death">0,00</div></div></div><div class="panel"><h2>Enregistrer un mouvement</h2><form id="fundForm"><div class="row"><div class="field"><label>Fonds</label><select id="fundKind"><option value="secours">Kès sekou</option><option value="deces">Fon de dè</option></select></div><div class="field"><label>Type</label><select id="fundDir"><option>Entrée</option><option>Sortie</option></select></div><div class="field"><label>Montant</label><input id="fundAmount" type="number" min=".01" step=".01" required></div><div class="field"><label>Motif</label><input id="fundNote" required></div><button class="btn gold">Enregistrer</button></div></form></div><div class="panel"><h2>Historique</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Fonds</th><th>Mouvement</th><th>Montant</th><th>Motif</th></tr></thead><tbody id="fundRows"></tbody></table></div></div></section>
+<section id="reports" class="page hidden"><h1>📈 Rapports</h1><div class="cards"><div class="card"><div class="metric">Total dépôts</div><div class="value" id="rDeposits">0</div></div><div class="card"><div class="metric">Total retraits</div><div class="value" id="rWithdrawals">0</div></div><div class="card"><div class="metric">Capital remboursé</div><div class="value" id="rPrincipal">0</div></div><div class="card"><div class="metric">Intérêts + pénalités</div><div class="value" id="rIncome">0</div></div><div class="card"><div class="metric">Crédits accordés</div><div class="value" id="rLoans">0</div></div><div class="card"><div class="metric">Dette restante</div><div class="value" id="rDebt">0</div></div></div><div class="panel"><button class="btn light" id="exportBtn">⬇️ Exporter sauvegarde JSON</button></div></section>
+ 
+<section id="settings" class="page hidden">
+  <h1>⚙️ Paramètres</h1>
+
+  <div class="panel">
+    <h2>Connexion Supabase</h2>
+    <p class="lead">Projet AFEM connecté au cloud. Les données existantes ne sont pas remplacées.</p>
+    <button class="btn light" id="exportBtn2">Exporter une sauvegarde JSON</button>
+    <button class="btn gold" id="activateOfflineBtn" type="button" style="width:100%;margin-top:10px">
+      🔐 Aktive aksè administratè offline
+    </button>
+  </div>
+
+  <div class="panel" id="afemReminderPanel">
+    <h2>🔔 Rapèl AFEM</h2>
+    <p class="lead">Rapèl pou ede administratè a sonje angajman manm yo. Notifikasyon yo parèt sou telefòn administratè a lè aplikasyon an ouvè.</p>
+    <div class="row">
+      <div class="field"><label>Rapèl chak semèn</label><input value="Chak samdi — kotizasyon / epay pèsonèl" readonly></div>
+      <div class="field"><label>Rapèl chak mwa</label><input value="Chak 28 — enterè kredi" readonly></div>
+    </div>
+    <button class="btn gold" type="button" id="afemEnableReminders">🔔 Aktive rapèl yo</button>
+    <button class="btn light" type="button" id="afemTestReminder" style="margin-left:6px">Teste rapèl</button>
+    <div id="afemReminderStatus" class="lead" style="margin-top:10px">Rapèl yo poko aktive sou telefòn sa a.</div>
+  </div>
+
+  <div class="panel">
+    <h2>💰 To enterè ekonomi AFEM</h2>
+    <p>Se komite AFEM ki fikse to enterè a.</p>
+
+    <form id="savingsRateForm">
+      <div class="field">
+        <label>To enterè chak mwa (%)</label>
+        <input id="savingsMonthlyRate" type="number" min="0" max="100" step="0.01" required>
+      </div>
+
+      <div class="field">
+        <label>Dat aplikasyon an</label>
+        <input id="savingsEffectiveDate" type="date" required>
+      </div>
+
+      <div class="field">
+        <label>Desizyon komite a</label>
+        <textarea id="savingsCommitteeDecision" rows="3" required></textarea>
+      </div>
+
+      <button class="btn gold" type="submit">Anrejistre desizyon komite a</button>
+    </form>
+
+    <div id="savingsRateMessage"></div>
+    <h3>Istorik to enterè yo</h3>
+    <div id="savingsRateHistory">Chajman...</div>
+  </div>
+</section>
+<div class="footer">AFEM — Économie collective au service de l’avenir.</div>
+<section id="messages" class="page hidden">
+  <h1>✉️ Messages des membres</h1>
+  <button type="button" onclick="loadAdminMessages()">Actualiser</button>
+
+<button type="button" onclick="afemActivateMessageSound()"
+  style="margin:10px 0;padding:10px 15px;background:#123c2d;color:white;border:0;border-radius:10px">
+  🔔 Activer le son des messages
+</button>
+
+<div id="adminMessages"></div>
+</section>
+</main>
+    <section id="memberMain" class="hidden" style="display:none;max-width:900px;margin:20px auto;padding:12px">
+  <details class="panel" style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:bold;color:#123c2d;padding:8px"> 
+    📜 Règleman AFEM — Louvri / Fèmen
+  </summary>
+
+  <p>1. Chak manm dwe fè depo inisyal selon kalite kont li: 500 G oswa 1,000 G.</p>
+  <p>2. Manm yo dwe respekte ekonomi chak semèn selon kondisyon kont yo.</p>
+  <p>3. Pou jwenn kredi, manm nan dwe bay garanti ekonomi ki koresponn ak kredi a.</p>
+  <p>4. Yon manm pa ka gen de kredi aktif an menm tan.</p>
+  <p>5. Enterè kredi a dwe peye chak mwa selon pousantaj administrasyon an fikse.</p>
+  <p>6. Reta sou enterè ki poko peye gen penalite 5% chak semèn.</p>
+  <p>7. Bon disiplin nan ekonomi ak ranbousman ka pèmèt manm nan mande ogmantasyon kredi.</p>
+  <p>8. Tout retrè dwe pase nan aplikasyon an epi tann verifikasyon administrasyon an.</p>
+  <p>9. Kès sekou a rete apa ak ekonomi manm yo ak kès administrasyon an.</p>
+  <p>10. Tout manm dwe respekte disiplin ak angajman AFEM yo.</p>
+  <p>11. Chak manm gen dwa konsilte balans li ak istwa operasyon pa li.</p>
+  <p>12. Tout operasyon finansye dwe jwenn validasyon administratè a anvan yo antre nan kont lan.</p>
+  <p>13. Enfòmasyon manm yo dwe rete konfidansyèl.</p>
+  <p>14. Nenpòt chanjman nan règleman yo dwe kominike bay manm yo.</p>
+  <p>15. Lè yon moun vin manm AFEM, li dakò respekte règleman sa yo.</p>
+</details>
+    <div>👤 ESPACE MEMBRE</div>
+    <h1 id="memberName"></h1>
+    <div id="memberCodeDisplay" style="font-weight:800;color:#c9a64b;margin:4px 0 12px"></div>
+    <div class="metric" style="color:#e8eadf">Mon épargne disponible</div>
+     <div class="value" id="memberSavings">0,00 G</div>
+<div class="panel" style="border:1px solid #c9a64b">
+  <h2>💳 Moyen de paiement</h2>
+
+  <div style="padding:14px;background:#f7f6f0;border-radius:10px">
+    <h3>📱 NatCash</h3>
+
+    <span class="tag">⏳ POKO DISPONIB</span>
+
+    <p>
+      NatCash poko disponib nan AFEM pou kounye a.
+      Nou ap prepare sèvis la pou fasilite depo
+      manm yo atravè NatCash.
+    </p>
+
+    <p><b>Tanpri, tann anons ofisyèl AFEM anvan
+    ou fè nenpòt depo NatCash.</b></p>
+  </div>
+</div>
+
+
+    <h2>📚 Mon historique personnel</h2>
+
+    <div class="nav" id="memberHistoryNav">
+      <button type="button" class="active" data-category="all">Tout</button>
+      <button type="button" data-category="Dépôt">💰 Dépôts</button>
+      <button type="button" data-category="Retrait">💸 Retraits</button>
+      <button type="button" data-category="Crédit">🤝 Crédits</button>
+      <button type="button" data-category="Remboursement">↩️ Remboursements</button>
+      <button type="button" data-category="Autres">📄 Autres</button>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Opération</th>
+            <th>Montant</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="memberHistory"></tbody>
+      </table>
+    </div>
+ <div class="panel">
+  <h2>✉️ Écrire à l’administration AFEM</h2>
+  <form id="memberMessageForm">
+    <textarea id="memberMessageText" rows="3"
+      placeholder="Écrivez votre message ici..." required></textarea>
+    <button type="submit" id="memberMessageSend">Envoyer le message</button>
+  </form>
+  <button type="button" onclick="afemActivateMessageSound()"
+  style="margin:10px 0;padding:10px 15px;background:#123c2d;color:white;border:0;border-radius:10px">
+  🔔 Activer le son des messages
+</button>
+  <div id="memberMessages"></div>
+   <div id="memberVoiceBox" style="margin-top:18px;padding:15px;background:#f7f6f0;border-radius:16px;border:1px solid #e3e0d5">
+
+  <div style="display:flex;align-items:center;gap:12px">
+
+    <button type="button" id="voiceRecordBtn"
+      style="width:58px;height:58px;border:0;border-radius:50%;background:#123c2d;color:white;font-size:27px;cursor:pointer">
+      🎙️
+    </button>
+
+    <div style="flex:1">
+      <strong style="color:#123c2d">Message vocal AFEM</strong>
+      <div style="font-size:13px;color:#777;margin-top:4px">
+        Anrejistre mesaj vokal ou
+      </div>
+    </div>
+
+    <button type="button" id="voiceStopBtn" disabled
+      style="padding:11px 14px;border:0;border-radius:12px;background:#c9a64b;color:#123c2d;font-weight:bold">
+      ⏹️ Sispann
+    </button>
+
+  </div>
+
+  <p id="voiceStatus" style="font-size:13px;color:#123c2d">
+    Pare pou anrejistre.
+  </p>
+
+</div>
+ </div>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+const SUPABASE_URL='https://iqcypseifgqotgsdfvhn.supabase.co';
+const SUPABASE_KEY='sb_publishable_EURBAMptIdNz2xqDCm1XEw_CEFo9g3u';
+const EDGE_URL=SUPABASE_URL+'/functions/v1/smooth-service';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+/* AFEM - PREPARASYON AKSÈ ADMINISTRATÈ OFFLINE */
+
+const AFEM_ADMIN_OFFLINE_KEY = 'afem_admin_offline_v1';
+
+let afemOfflineSession = false;
+
+function afemOfflineCryptoAvailable() {
+  return !!(
+    globalThis.crypto &&
+    crypto.subtle &&
+    globalThis.isSecureContext
+  );
+}
+
+async function afemOfflineDeriveKey(pin, salt) {
+  const material = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(pin),
+    'PBKDF2',
+    false,
+    ['deriveKey']
+  );
+
+  return crypto.subtle.deriveKey(
+    {
+      name: 'PBKDF2',
+      salt: salt,
+      iterations: 310000,
+      hash: 'SHA-256'
+    },
+    material,
+    {
+      name: 'AES-GCM',
+      length: 256
+    },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+function afemOfflineToBase64(data) {
+  return btoa(
+    String.fromCharCode(...new Uint8Array(data))
+  );
+}
+
+function afemOfflineFromBase64(data) {
+  return Uint8Array.from(
+    atob(data),
+    c => c.charCodeAt(0)
+  );
+ }
+ 
+const todayISO=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+
+/* AFEM - ACTIVATION DE L'ACCES ADMINISTRATEUR HORS LIGNE */
+
+async function afemActivateOfflineAccess() {
+  if (!navigator.onLine || !sessionUser || role !== 'admin') {
+    throw new Error('Konekte kòm administratè avèk entènèt anvan.');
+  }
+
+  if (!afemOfflineCryptoAvailable()) {
+    throw new Error('Navigatè a pa sipòte chifreman sekirize.');
+  }
+
+  if (!Array.isArray(db.members) ||
+      !Array.isArray(db.transactions)) {
+    throw new Error('Done AFEM yo poko chaje nèt.');
+  }
+
+  const pin = prompt('Kreye modpas offline 4 chif ou:');
+
+  if (pin === null) return;
+
+  if (!/^\d{4}$/.test(pin)) {
+    throw new Error('Modpas la dwe gen egzakteman 4 chif.');
+  }
+
+  const confirmation = prompt('Konfime modpas 4 chif la:');
+
+  if (confirmation === null) return;
+
+  if (pin !== confirmation) {
+    throw new Error('Modpas yo pa menm.');
+  }
+
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+
+  const key = await afemOfflineDeriveKey(pin, salt);
+
+  const snapshot = {
+    email: sessionUser.email,
+    db: db,
+    savedAt: new Date().toISOString()
+  };
+
+  const encrypted = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: iv },
+    key,
+    new TextEncoder().encode(JSON.stringify(snapshot))
+  );
+
+  const savedData = {
+    version: 1,
+    salt: afemOfflineToBase64(salt),
+    iv: afemOfflineToBase64(iv),
+    data: afemOfflineToBase64(encrypted)
+  };
+
+  localStorage.setItem(
+  AFEM_ADMIN_OFFLINE_KEY,
+  JSON.stringify(savedData)
+);
+
+  alert(
+    'Aksè offline aktive sou aparèy sa a. ' +
+    'Kenbe modpas ou an sekirite.'
+  );
+ }
+$('activateOfflineBtn').onclick = async () => {
+  const button = $('activateOfflineBtn');
+  button.disabled = true;
+  button.textContent = 'Aktivasyon an ap fèt...';
+
+  try {
+    await afemActivateOfflineAccess();
+  } catch (error) {
+    alert(error.message || 'Aktivasyon offline echwe.');
+  } finally {
+    button.disabled = false;
+    button.textContent = '🔐 Aktive aksè administratè offline';
+  }
+}; const dateLabel=v=>{if(!v)return '—';const d=new Date(String(v).slice(0,10)+'T00:00:00');return isNaN(d)?String(v):d.toLocaleDateString('fr-FR')};
+const money=n=>Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPE_FROM_DB={depot:'Dépôt',retrait:'Retrait',pret:'Crédit',remboursement:'Remboursement',pataj:'Pataj',caisse_secours:'Caisse secours'};
+const TYPE_TO_DB={'Dépôt':'depot','Retrait':'retrait','Crédit':'pret','Remboursement':'remboursement','Pataj':'pataj','Caisse secours':'caisse_secours'};
+let db={members:[],transactions:[],cash:[],funds:[],openingCash:0,rate:4};
+let role='admin',activeMember=null,sessionUser=null;
+function mapTx(t){return {id:t.id,memberId:t.member_id,type:TYPE_FROM_DB[t.type]||t.type,amount:Number(t.amount),date:dateLabel(t.transaction_date),note:t.note||'',principal:Number(t.capital_amount||0),interest:Number(t.interest_amount||0),penalty:Number(t.penalty_amount||0),rate:null,status:t.status||'pending'};}
+  function balance(id){
+  return db.transactions
+    .filter(t =>
+      t.memberId===id &&
+      t.status==='approved' &&
+      !t.cancelled
+    )
+    .reduce((s,t)=>
+      s+(t.type==='Dépôt'?+t.amount:
+      t.type==='Retrait'?-t.amount:0),0);
+}
+function cashBal(){return Number(db.openingCash||0)+db.cash.reduce((s,c)=>s+(c.direction==='Entrée'?+c.amount:-c.amount),0)}
+function fundBal(k){return db.funds.filter(f=>f.kind===k).reduce((s,f)=>s+(f.direction==='Entrée'?+f.amount:-f.amount),0)}
+function activeTx(){return db.transactions.filter(t=>t.status!=='rejected'&&!t.cancelled)}
+function operationBadge(type){const styles={'Dépôt':['💰','op-depot'],'Crédit':['🤝','op-credit'],'Remboursement':['↩️','op-remboursement'],'Retrait':['💸','op-retrait']};const item=styles[type]||['📄',''];return `<span class="op-badge ${item[1]}">${item[0]} ${safe(type)}</span>`;}
+function showError(msg){$('loginError').textContent=msg;$('loginError').classList.remove('hidden')}
+   
+
+function choose(r) {
+  role = r;
+
+  $('adminRole').classList.toggle('active', r === 'admin');
+  $('memberRole').classList.toggle('active', r === 'member');
+
+  $('adminEmailWrap').classList.toggle('hidden', r !== 'admin');
+  $('phoneWrap').classList.toggle('hidden', r !== 'member');
+
+  $('adminEmail').required = r === 'admin';
+  $('loginPhone').required = r === 'member';
+
+  $('adminEmail').autocomplete = r === 'admin' ? 'username' : 'off';
+  $('loginPass').autocomplete = r === 'admin'
+    ? 'current-password'
+    : 'one-time-code';
+
+  $('loginPass').name = r === 'admin'
+    ? 'afem-admin-password'
+    : 'afem-member-pin';
+
+  $('loginPass').inputMode = r === 'admin' ? 'text' : 'numeric';
+  $('loginPass').maxLength = r === 'admin' ? 128 : 4;
+
+  if (r === 'admin') {
+    $('loginPass').removeAttribute('pattern');
+  } else {
+    $('loginPass').setAttribute('pattern', '[0-9]{4}');
+  }
+
+  $('loginPass').placeholder = r === 'admin'
+    ? 'Mot de passe administrateur'
+    : 'PIN membre à 4 chiffres';
+
+  $('passLabel').textContent = r === 'admin'
+    ? 'Mot de passe administrateur'
+    : 'PIN membre (4 chiffres)';
+
+  $('loginBtn').textContent = r === 'admin'
+    ? 'Connexion administrateur'
+    : 'Entrer dans mon espace';
+
+  $('loginError').classList.add('hidden');
+}
+
+
+// Koneksyon offline administratè
+if ($('offlineLoginBtn')) {
+  $('offlineLoginBtn').onclick = async () => {
+    const button = $('offlineLoginBtn');
+    button.disabled = true;
+    $('loginError').classList.add('hidden');
+
+    try {
+      if (!afemOfflineCryptoAvailable()) {
+        throw new Error('Navigatè a pa sipòte koneksyon offline sekirize.');
+      }
+
+      const pin = prompt(
+        'Antre modpas offline administratè a (4 chif):'
+      );
+
+      if (pin === null) return;
+
+      if (!/^\d{4}$/.test(pin)) {
+        throw new Error('Modpas la dwe gen egzakteman 4 chif.');
+      }
+
+      const raw = localStorage.getItem(AFEM_ADMIN_OFFLINE_KEY);
+
+      if (!raw) {
+        throw new Error('Pa gen aksè offline aktive sou aparèy sa a.');
+      }
+
+      const saved = JSON.parse(raw);
+
+      if (!saved || saved.version !== 1) {
+        throw new Error('Done aksè offline yo pa valab.');
+      }
+
+      const key = await afemOfflineDeriveKey(
+        pin,
+        afemOfflineFromBase64(saved.salt)
+      );
+
+      const decrypted = await crypto.subtle.decrypt(
+        {
+          name: 'AES-GCM',
+          iv: afemOfflineFromBase64(saved.iv)
+        },
+        key,
+        afemOfflineFromBase64(saved.data)
+      );
+
+      const snapshot = JSON.parse(
+        new TextDecoder().decode(decrypted)
+      );
+
+      if (
+        !snapshot.db ||
+        !Array.isArray(snapshot.db.members) ||
+        !Array.isArray(snapshot.db.transactions)
+      ) {
+        throw new Error('Done AFEM ki te sove yo pa konplè.');
+      }
+
+      db = {
+        ...snapshot.db,
+        cash: Array.isArray(snapshot.db.cash)
+          ? snapshot.db.cash
+          : [],
+        funds: Array.isArray(snapshot.db.funds)
+          ? snapshot.db.funds
+          : []
+      };
+
+      role = 'admin';
+      sessionUser = { email: snapshot.email || '' };
+      activeMember = null;
+      afemOfflineSession = true;
+
+      $('loginPass').value = '';
+      openAdmin();
+
+    } catch (error) {
+      afemOfflineSession = false;
+
+      showError(
+        error.name === 'OperationError'
+          ? 'Modpas offline la pa kòrèk.'
+          : error.message || 'Koneksyon offline echwe.'
+      );
+
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+
+
+// Chwazi espas administratè
+$('adminRole').onclick = () => {
+  $('publicPanel').classList.add('hidden');
+  $('loginForm').classList.remove('hidden');
+  choose('admin');
+};
+
+
+// Chwazi espas manm
+$('memberRole').onclick = () => {
+  $('publicPanel').classList.add('hidden');
+  $('loginForm').classList.remove('hidden');
+  choose('member');
+};
+ $('publicRole').onclick=()=>{
+  $('loginForm').classList.add('hidden');
+  $('publicPanel').classList.remove('hidden');
+  $('adminRole').classList.remove('active');
+  $('memberRole').classList.remove('active');
+  $('publicRole').classList.add('active');
+};
+// AFEM - Chaje epi ouvri règleman piblik yo
+async function loadPublicRules() {
+  const box = $('publicRules');
+  if (!box) return;
+
+  box.classList.remove('hidden');
+  box.innerHTML = '<p>Chajman règleman AFEM yo...</p>';
+
+  const { data: rules, error } = await sb
+    .from('afem_rules')
+    .select('title, body')
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    box.innerHTML =
+      '<p>Règlement yo pa ka chaje: ' + safe(error.message) + '</p>';
+    return;
+  }
+
+  if (!rules || rules.length === 0) {
+    box.innerHTML = '<p>Pa gen règleman ki anrejistre.</p>';
+    return;
+  }
+
+  box.innerHTML = rules.map((r, i) => `
+    <div class="panel">
+      <h3>${i + 1}. ${safe(r.title)}</h3>
+      <p style="white-space:pre-wrap">${safe(r.body)}</p>
+    </div>
+  `).join('');
+}
+
+// Bouton pou li règleman yo
+if ($('readRulesBtn')) {
+  $('readRulesBtn').onclick = async () => {
+    if ($('publicRegisterForm')) {
+      $('publicRegisterForm').classList.add('hidden');
+    }
+    await loadPublicRules();
+  };
+}
+
+// Bouton pou kreye kont
+if ($('registerBtn')) {
+  $('registerBtn').onclick = () => {
+    $('publicRules').classList.add('hidden');
+    $('publicRegisterForm').classList.remove('hidden');
+  };
+}
+
+
+ 
+  
+async function loadAdminData(){
+ const [mr,tr,cr,fr,sr]=await Promise.all([
+  sb.from('members').select('id,member_code,full_name,phone,active,created_at').order('created_at'),
+  sb.from('transactions').select('id,member_id,type,amount,transaction_date,note,status,capital_amount,interest_amount,penalty_amount,created_at').order('transaction_date',{ascending:false}).limit(5000),
+  sb.from('admin_cash').select('id,operation,amount,operation_date,note,created_at').order('operation_date',{ascending:false}),
+  sb.from('special_funds').select('id,fund_type,direction,amount,operation_date,note,created_at').order('operation_date',{ascending:false}),
+  sb.from('app_settings').select('loan_rate,opening_cash,organization_name').eq('id',1).maybeSingle()
+ ]);
+ for(const r of [mr,tr,cr,fr,sr])if(r.error)throw r.error;
+ db.members=(mr.data||[]).map(m=>({id:m.id,memberCode:String(m.member_code||m.memberCode||'').trim(),member_code:m.member_code||'',name:m.full_name,phone:m.phone,archived:m.active===false,createdAt:m.created_at}));
+ db.transactions=(tr.data||[]).map(mapTx);
+ db.cash=(cr.data||[]).map(c=>({id:c.id,direction:c.operation,amount:Number(c.amount),date:dateLabel(c.operation_date),note:c.note||''}));
+ db.funds=(fr.data||[]).map(f=>({id:f.id,kind:f.fund_type,direction:f.direction,amount:Number(f.amount),date:dateLabel(f.operation_date),note:f.note||''}));
+ db.openingCash=Number(sr.data?.opening_cash||0);db.rate=Number(sr.data?.loan_rate||4);
+  if($('rate')) $('rate').value=String(db.rate);
+ render();
+}
+ 
+
+// AFEM - VALIDASYON OPERASYON KI AN ATANT
+async function loadPendingTransactions() {
+  const box = $('pendingTransactionsBox');
+  const refreshButton = $('refreshPendingTransactions');
+  if (!box) return;
+
+  if (afemOfflineSession) {
+    box.innerHTML = '<p class="empty">Validasyon operasyon mande koneksyon entènèt ak Supabase.</p>';
+    return;
+  }
+
+  box.innerHTML = '<p class="muted">Chajman operasyon an atant...</p>';
+  if (refreshButton) refreshButton.disabled = true;
+
+  try {
+    const { data: { user }, error: userError } = await sb.auth.getUser();
+    if (userError) throw userError;
+    if (!user) throw new Error('Administratè a dwe konekte sou entènèt.');
+
+    const { data, error } = await sb
+      .from('transactions')
+      .select('id,member_id,type,amount,transaction_date,note,status,created_at')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+
+    const rows = data || [];
+    if (!rows.length) {
+      box.innerHTML = '<p class="empty">Pa gen operasyon an atant.</p>';
+      return;
+    }
+
+    box.innerHTML = `
+      <h3>Operasyon k ap tann validasyon (${rows.length})</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Dat</th><th>Manm</th><th>Kalite</th><th>Montan (G)</th><th>Nòt</th><th>Aksyon</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(t => {
+              const member = db.members.find(m => m.id === t.member_id);
+              const memberName = member ? member.name : 'Manm pa jwenn';
+              const typeName = TYPE_FROM_DB[t.type] || t.type || '—';
+              return `<tr>
+                <td>${safe(dateLabel(t.transaction_date || t.created_at))}</td>
+                <td>${safe(memberName)}</td>
+                <td>${safe(typeName)}</td>
+                <td>${safe(money(t.amount))}</td>
+                <td>${safe(t.note || '—')}</td>
+                <td><div class="action-group">
+                  <button type="button" class="btn" data-pending-action="approve" data-id="${safe(t.id)}">Apwouve</button>
+                  <button type="button" class="btn red" data-pending-action="reject" data-id="${safe(t.id)}">Rejte</button>
+                </div></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } catch (err) {
+    box.innerHTML = `<p class="empty">Operasyon yo pa chaje: ${safe(err.message || 'Erè enkoni')}</p>`;
+  } finally {
+    if (refreshButton) refreshButton.disabled = false;
+  }
+}
+
+if ($('refreshPendingTransactions')) {
+  $('refreshPendingTransactions').addEventListener('click', loadPendingTransactions);
+}
+
+if ($('pendingTransactionsBox')) {
+  $('pendingTransactionsBox').addEventListener('click', async e => {
+    const button = e.target.closest('button[data-pending-action]');
+    if (!button) return;
+
+    const transactionId = button.dataset.id;
+    const action = button.dataset.pendingAction;
+    if (!transactionId || !['approve', 'reject'].includes(action)) return;
+
+    if (afemOfflineSession) {
+      alert('Konekte sou entènèt pou valide operasyon an.');
+      return;
+    }
+
+    if (action === 'approve' && !confirm('Èske ou konfime ou vle APWOUVE operasyon sa a?')) return;
+
+    let rejectionReason = null;
+    if (action === 'reject') {
+      rejectionReason = prompt('Ekri rezon rejè operasyon an:');
+      if (rejectionReason === null) return;
+      rejectionReason = rejectionReason.trim();
+      if (!rejectionReason) {
+        alert('Ou dwe bay yon rezon pou rejte operasyon an.');
+        return;
+      }
+      if (!confirm('Èske ou konfime ou vle REJTE operasyon sa a?')) return;
+    }
+
+    button.disabled = true;
+    try {
+      const { data: { user }, error: userError } = await sb.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error('Administratè a pa konekte.');
+
+      const { error } = await sb.rpc('admin_review_transaction', {
+        p_transaction_id: transactionId,
+        p_decision: action === 'approve' ? 'approved' : 'rejected',
+        p_rejected_reason: rejectionReason
+      });
+      if (error) throw error;
+
+      alert(action === 'approve' ? 'Operasyon an apwouve.' : 'Operasyon an rejte.');
+      await loadAdminData();
+      await loadPendingTransactions();
+    } catch (err) {
+      alert('Validasyon an echwe: ' + (err.message || 'Erè enkoni'));
+      button.disabled = false;
+    }
+  });
+}
+
+async function loadSavingsRateHistory(){
+  const box = $('savingsRateHistory');
+  if (!box) return;
+
+  box.textContent = 'Chajman...';
+
+  try {
+    const {data,error} = await sb
+      .from('afem_savings_rate_history')
+      .select('monthly_rate,effective_from,committee_decision,created_at')
+      .order('effective_from',{ascending:false});
+
+    if(error) throw error;
+
+    const today = new Date();
+    const localToday =
+      today.getFullYear() + '-' +
+      String(today.getMonth()+1).padStart(2,'0') + '-' +
+      String(today.getDate()).padStart(2,'0');
+
+    const activeRate = (data || []).find(
+      r => r.effective_from <= localToday
+    );
+
+    let html = '';
+
+    if (!activeRate) {
+      html += `
+        <div class="panel">
+          <strong>⏳ To ekonomi poko fikse</strong>
+          <p>Komite AFEM poko pran desizyon sou to enterè ekonomi manm yo.</p>
+          <p>Depo manm yo kapab kontinye san enterè pou kounye a.</p>
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="panel">
+          <strong>✅ To ekonomi an aplikasyon: ${safe(activeRate.monthly_rate)} % pa mwa</strong>
+          <p>Dat aplikasyon: ${safe(activeRate.effective_from)}</p>
+          <p>Desizyon: ${safe(activeRate.committee_decision)}</p>
+        </div>
+      `;
+    }
+
+    html += '<h3>📜 Istorik desizyon komite a</h3>';
+
+    html += (data || []).map(r => `
+      <div class="panel">
+        <strong>${safe(r.monthly_rate)} % pa mwa</strong>
+        <p>Dat aplikasyon: ${safe(r.effective_from)}</p>
+        <p>Desizyon: ${safe(r.committee_decision)}</p>
+      </div>
+    `).join('');
+
+    box.innerHTML = html;
+
+  } catch(err) {
+    box.textContent = 'Erè: ' + err.message;
+  }
+}
+
+
+if ($('savingsRateForm')) {
+  $('savingsRateForm').onsubmit = async e => {
+    e.preventDefault();
+    const button = e.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+
+    try {
+      const {data:{user},error:userError} = await sb.auth.getUser();
+      if(userError) throw userError;
+      if(!user) throw new Error('Administratè a pa konekte.');
+
+      const monthly_rate = Number($('savingsMonthlyRate').value);
+      const effective_from = $('savingsEffectiveDate').value;
+      const committee_decision = $('savingsCommitteeDecision').value.trim();
+
+      if(!Number.isFinite(monthly_rate) || monthly_rate < 0 || monthly_rate > 100)
+        throw new Error('To enterè a dwe ant 0 ak 100.');
+
+      if(!effective_from || !committee_decision)
+        throw new Error('Ranpli tout chan yo.');
+
+      const {error} = await sb
+        .from('afem_savings_rate_history')
+        .insert({
+          monthly_rate,
+          effective_from,
+          committee_decision,
+          created_by:user.id
+        });
+
+      if(error) throw error;
+
+      $('savingsRateMessage').textContent = 'Desizyon komite a anrejistre.';
+      e.target.reset();
+      await loadSavingsRateHistory();
+
+    } catch(err) {
+      $('savingsRateMessage').textContent = 'Erè: ' + err.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+ async function callMemberService(body){const {data:{session}}=await sb.auth.getSession();const headers={'Content-Type':'application/json','apikey':SUPABASE_KEY};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;const r=await fetch(EDGE_URL,{method:'POST',headers,body:JSON.stringify(body)});const data=await r.json().catch(()=>({error:'Réponse serveur invalide'}));if(!r.ok||data.error)throw new Error(data.error||'Erreur du service membres');return data;}
+async function checkAFEMRegistrationStatus() {
+  const id = localStorage.getItem('afem_registration_request_id');
+  if (!id) return;
+
+  try {
+    const result = await callMemberService({
+      action: 'check_registration_status',
+      request_id: id
+    });
+
+    const box = $('registrationMessage');
+    if (!box) return;
+
+    box.textContent = result.message +
+      (result.rejection_note ? ' Motif: ' + result.rejection_note : '');
+
+    box.classList.remove('hidden', 'error');
+    box.classList.add('success');
+  } catch (err) {
+    console.log('Vérification du statut en attente.');
+  }
+}
+
+checkAFEMRegistrationStatus();
+setInterval(checkAFEMRegistrationStatus, 5000);
+// Enskripsyon piblik: demann lan rete an atant jiskaske administratè a apwouve li.
+$('publicRegisterForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('newMemberName').value.trim();
+  const phone = $('newMemberPhone').value.trim();
+  const pin = $('newMemberPin').value;
+  const confirmation = $('confirmMemberPin').value;
+  const message = $('registrationMessage');
+  const button = $('submitRegistration');
+
+  message.classList.add('hidden');
+  if (pin !== confirmation) {
+    message.textContent = 'De PIN yo pa menm. Tanpri verifye yo.';
+    message.classList.remove('hidden', 'success');
+    message.classList.add('error');
+    return;
+  }
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15) {
+    message.textContent = 'Antre yon nimewo telefòn entènasyonal ki valab.';
+    message.classList.remove('hidden', 'success');
+    message.classList.add('error');
+    return;
+  }
+  if (!/^\d{4}$/.test(pin)) {
+    message.textContent = 'PIN lan dwe gen egzakteman 4 chif.';
+    message.classList.remove('hidden', 'success');
+    message.classList.add('error');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Envoi en cours...';
+  try {
+    const result = await callMemberService({
+      action: 'public_register',
+      full_name: name,
+      phone,
+      pin
+    });
+    e.target.reset();localStorage.setItem('afem_registration_request_id', result.request_id);
+     message.textContent =
+  'Demann ou an anrejistre avèk siksè! Bonjou! Nou resevwa demann enskripsyon ou nan AFEM. Demann ou an ap tann validasyon administratè a. Ou pral resevwa yon notifikasyon lè kont ou apwouve oswa refize. Mèsi paske ou chwazi AFEM! AFEM — Administrasyon.';
+    message.classList.remove('hidden', 'error');
+    message.classList.add('success');
+  } catch (err) {
+    message.textContent = 'Demann lan pa voye: ' + (err.message || 'Erè enkoni');
+    message.classList.remove('hidden', 'success');
+    message.classList.add('error');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Créer mon compte';
+  }
+};
+
+// Administratè a wè epi trete demann ki an atant.
+async function loadPendingRegistrations() {
+  const box = $('pendingRegistrationRows');
+  if (!box) return;
+  box.innerHTML = '<tr><td colspan="4" class="empty">Chajman demann yo...</td></tr>';
+  try {
+    const result = await callMemberService({ action: 'list_pending_requests' });
+    const requests = result.requests || [];
+    box.innerHTML = requests.length ? requests.map(r => `
+      <tr>
+        <td>${safe(r.full_name)}</td>
+        <td>${safe(r.phone)}</td>
+        <td>${safe(dateLabel(r.created_at))}</td>
+        <td><div class="action-group">
+          <button class="btn" type="button" data-action="approve" data-id="${safe(r.id)}">Apwouve</button>
+          <button class="btn red" type="button" data-action="reject" data-id="${safe(r.id)}">Refize</button>
+        </div></td>
+      </tr>
+    `).join('') : '<tr><td colspan="4" class="empty">Pa gen demann an atant.</td></tr>';
+  } catch (err) {
+    box.innerHTML = `<tr><td colspan="4" class="empty">Demann yo pa chaje: ${safe(err.message)}</td></tr>`;
+  }
+}
+
+$('refreshPendingRequests').onclick = loadPendingRegistrations;
+$('pendingRegistrationRows').onclick = async e => {
+  const button = e.target.closest('button[data-action]');
+  if (!button) return;
+  const requestId = button.dataset.id;
+  const action = button.dataset.action;
+  if (!requestId) return;
+  if (action === 'approve' && !confirm('Èske ou konfime apwobasyon manm sa a?')) return;
+  let rejectionNote = '';
+  if (action === 'reject') {
+    if (!confirm('Èske ou vle refize demann sa a?')) return;
+    rejectionNote = prompt('Rezon refi a (opsyonèl):') || '';
+  }
+
+  button.disabled = true;
+  try {
+    const result = await callMemberService({
+      action: action === 'approve' ? 'approve_registration' : 'reject_registration',
+      request_id: requestId,
+      rejection_note: rejectionNote
+    });
+    alert(result.message || 'Demann lan trete.');
+    await loadPendingRegistrations();
+    if (action === 'approve') await loadAdminData();
+  } catch (err) {
+    alert('Aksyon an echwe: ' + (err.message || 'Erè enkoni'));
+    button.disabled = false;
+  }
+};
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').classList.add('hidden');try{const pass=$('loginPass').value;if(role==='admin'){
+ const {data,error}=await sb.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:pass});if(error)throw error;
+ const {data:profile,error:pe}=await sb.from('profiles').select('role').eq('id',data.user.id).maybeSingle();if(pe)throw pe;if(profile?.role!=='admin'){await sb.auth.signOut();throw new Error('Ce compte n’a pas le rôle administrateur AFEM.');}
+ sessionUser=data.user;activeMember=null;await loadAdminData();openAdmin();await afemSyncPending();
+ }else{
+ const phone=$('loginPhone').value.trim();const phoneDigits=phone.replace(/\D/g,'');if(phoneDigits.length<7||phoneDigits.length>15)throw new Error('Entrez un numéro de téléphone international valide.');
+ const result=await callMemberService({action:'member_login',phone,pin:pass});if(!result.session||!result.member)throw new Error('Connexion membre incomplète.');
+ const {error:se}=await sb.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});if(se)throw se;
+ const {data:memberInfo}=await sb.from('members').select('member_code').eq('id',result.member.id).maybeSingle();const m={id:result.member.id,memberCode:memberInfo?.member_code||result.member.member_code||'',name:result.member.full_name,phone:result.member.phone};db.transactions=(result.transactions||[]).map(mapTx);activeMember=m;openMember(m);
+ }
+ $('loginPass').value='';
+ }catch(err){showError(err.message||'Connexion impossible. Vérifiez Internet et vos identifiants.');}finally{$('loginBtn').disabled=false;}};
+ 
+async function loadAdminRules(){
+  const box=$('adminRulesList');
+  if(!box)return;
+
+  box.innerHTML='<p>Chajman règleman yo...</p>';
+let rules = null;
+let error = null;
+
+try {
+  const result = await Promise.race([
+    sb.from('afem_rules')
+      .select('*')
+      .order('sort_order',{ascending:true}),
+    new Promise((_,reject) =>
+      setTimeout(() => reject(new Error('Demann Supabase la pran twòp tan. Verifye koneksyon an.')),12000)
+    )
+  ]);
+
+  rules = result.data;
+  error = result.error;
+} catch (err) {
+  error = err;
+}
+   
+  if(error){
+    console.error('AFEM LOAD RULES ERROR:', error);
+
+    box.innerHTML =
+      '<div class="panel">' +
+      '<h3>Règleman yo pa ka chaje</h3>' +
+      '<p>Mesaj: '+safe(error.message || 'Erè enkoni')+'</p>' +
+      '<p>Kòd: '+safe(error.code || 'Pa disponib')+'</p>' +
+      '<p>Detay: '+safe(error.details || 'Pa gen detay')+'</p>' +
+      '<p>Endikasyon: '+safe(error.hint || 'Pa gen endikasyon')+'</p>' +
+      '</div>';
+
+    return;
+  }
+   
+
+  if(!rules||!rules.length){
+    box.innerHTML='<p>Pa gen règleman ki anrejistre.</p>';
+    return;
+  }
+
+  box.innerHTML=rules.map((r,i)=>`
+    <div class="panel" data-rule-id="${safe(r.id)}">
+      <h3>Règleman ${i+1}</h3>
+      <div class="field">
+        <label>Tit</label>
+        <input data-rule-title value="${safe(r.title)}">
+      </div>
+      <div class="field">
+        <label>Kontni</label>
+        <textarea data-rule-body rows="4">${safe(r.body)}</textarea>
+      </div>
+      <button class="btn" type="button" data-action="save">💾 Anrejistre</button>
+      <button class="btn" type="button" data-action="up">⬆️ Monte</button>
+      <button class="btn" type="button" data-action="down">⬇️ Desann</button>
+      <button class="btn" type="button" data-action="delete">🗑️ Efase</button>
+    </div>
+  `).join('');
+
+  box.onclick=async function(e){
+    const btn=e.target.closest('button[data-action]');
+    if(!btn)return;
+
+    const card=btn.closest('[data-rule-id]');
+    const id=card.dataset.ruleId;
+    const action=btn.dataset.action;
+    btn.disabled=true;
+
+    try{
+      if(action==='save'){
+        const title=card.querySelector('[data-rule-title]').value.trim();
+        const body=card.querySelector('[data-rule-body]').value.trim();
+        if(!title||!body)throw new Error('Ranpli tit ak kontni an.');
+
+        const {data:{user}}=await sb.auth.getUser();
+        const {error}=await sb.from('afem_rules').update({
+          title,body,updated_at:new Date().toISOString(),
+          updated_by:user?.id||null
+        }).eq('id',id);
+        if(error)throw error;
+        alert('Règleman an anrejistre.');
+      }
+
+      if(action==='delete'){
+        if(!confirm('Èske ou vle efase règleman sa a?'))return;
+        const {error}=await sb.from('afem_rules').delete().eq('id',id);
+        if(error)throw error;
+      }
+
+      if(action==='up'||action==='down'){
+        const {data:rows,error}=await sb.from('afem_rules')
+          .select('id,sort_order').order('sort_order',{ascending:true});
+        if(error)throw error;
+
+        const index=rows.findIndex(r=>r.id===id);
+        const otherIndex=action==='up'?index-1:index+1;
+        if(otherIndex<0||otherIndex>=rows.length)return;
+
+        const a=rows[index],b=rows[otherIndex];
+        const first=await sb.from('afem_rules')
+          .update({sort_order:b.sort_order}).eq('id',a.id);
+        if(first.error)throw first.error;
+
+        const second=await sb.from('afem_rules')
+          .update({sort_order:a.sort_order}).eq('id',b.id);
+        if(second.error)throw second.error;
+      }
+
+      await loadAdminRules();
+    }catch(err){
+      alert('Operasyon echwe: '+(err.message||'Erè'));
+      btn.disabled=false;
+    }
+  };
+}
+
+async function addAfemRule(){
+  const title=$('newRuleTitle').value.trim();
+  const body=$('newRuleBody').value.trim();
+
+  if(!title||!body){
+    alert('Tanpri ranpli tit ak kontni règleman an.');
+    return;
+  }
+
+  const {data:rows,error:readError}=await sb
+    .from('afem_rules').select('sort_order')
+    .order('sort_order',{ascending:false}).limit(1);
+
+  if(readError){
+    alert('Erè: '+readError.message);
+    return;
+  }
+
+  const {data:{user}}=await sb.auth.getUser();
+  const newId=crypto.randomUUID
+    ?crypto.randomUUID()
+    :'rule-'+Date.now();
+
+  const {error}=await sb.from('afem_rules').insert({
+    id:newId,
+    title,
+    body,
+    sort_order:(rows?.[0]?.sort_order||0)+10,
+    updated_by:user?.id||null
+  });
+
+  if(error){
+    alert('Règleman an pa ajoute: '+error.message);
+    return;
+  }
+
+  $('newRuleTitle').value='';
+  $('newRuleBody').value='';
+  await loadAdminRules();
+  alert('Nouvo règleman an ajoute.');
+ }         function openAdmin(){
+  $('loginGate').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('adminMain').classList.remove('hidden');
+  $('memberMain').classList.add('hidden');
+
+  $('who').textContent = afemOfflineSession
+    ? 'ADMIN CONNECTÉ · MODE HORS LIGNE'
+    : 'ADMIN CONNECTÉ · SUPABASE';
+
+  render();
+
+  if (!afemOfflineSession) {
+    refreshNotificationCount();
+    loadAdminRules().catch(e =>
+      console.error('AFEM rules:', e)
+    );
+    loadPendingRegistrations();
+  }
+}    let memberHistoryCategory = 'all';
+
+function renderMemberHistory() {
+  if (!activeMember) return;
+
+  // Kenbe operasyon rejte yo nan istwa manm nan pou transparans.
+  // Yo deja eskli nan balance() ak activeTx(), kidonk yo pa konte nan balans.
+  const rows = db.transactions.filter(t =>
+    t.memberId === activeMember.id &&
+    !t.cancelled
+  );
+
+  const filtered = rows.filter(t => {
+     if (memberHistoryCategory === 'Autres') {
+  return !['Dépôt','Retrait','Crédit','Remboursement'].includes(
+    String(t.type || '').trim()
+  );
+     }
+
+    return t.type === memberHistoryCategory;
+  });
+
+  $('memberHistory').innerHTML = filtered.length
+    ? filtered.map(t => `
+      <tr>
+        <td>${safe(t.date)}</td>
+        <td>
+          ${operationBadge(t.type)}
+          ${t.status === 'rejected' ? '<span style="display:inline-block;margin-left:6px;padding:3px 7px;border-radius:6px;background:#fff0ee;color:#9a3029;font-size:11px;font-weight:800">REJETE</span>' : ''}
+          ${t.status === 'pending' ? '<span style="display:inline-block;margin-left:6px;padding:3px 7px;border-radius:6px;background:#fff8e6;color:#80651c;font-size:11px;font-weight:800">AN ATANT</span>' : ''}
+        </td>
+        <td><b>${money(t.amount)} G</b></td>
+        <td>${safe(t.note)}${t.status === 'rejected' ? '<br><small style="color:#9a3029">Operasyon sa a pa konte nan balans ou.</small>' : ''}</td>
+      </tr>
+    `).join('')
+    : '<tr><td colspan="4" class="empty">Aucune opération dans cette catégorie.</td></tr>';
+
+  document.querySelectorAll('#memberHistoryNav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.category === memberHistoryCategory);
+  });
+}
+
+function openMember(m) {
+  activeMember = m;
+  memberHistoryCategory = 'all';
+
+  $('loginGate').classList.add('hidden');
+  $('app').classList.remove('hidden');
+   $('adminMain').classList.add('hidden');
+$('memberMain').classList.remove('hidden');
+$('memberMain').style.display = 'block';
+
+  $('who').textContent = 'MEMBRE CONNECTÉ · ESPACE PERSONNEL';
+  $('memberName').textContent = m.name;
+  $('memberCodeDisplay').textContent = m.memberCode ? 'N° AFEM : ' + m.memberCode : '';
+  $('memberSavings').textContent = money(balance(m.id)) + ' G';
+
+  renderMemberHistory();
+ loadMemberMessages();
+refreshNotificationCount();}
+
+$('memberHistoryNav').onclick = e => {
+  const button = e.target.closest('[data-category]');
+  if (!button) return;
+
+  memberHistoryCategory = button.dataset.category;
+  renderMemberHistory();
+};
+ $('logout').onclick=async()=>{
+  activeMember=null;
+  sessionUser=null;
+  await sb.auth.signOut();
+  $('app').classList.add('hidden');
+  $('memberMain').classList.add('hidden');
+  $('memberMain').style.display='none';
+  $('loginGate').classList.remove('hidden');
+  $('loginPass').value='';
+  choose('admin');
+};
+
+   $('nav').onclick=async e=>{
+  const b=e.target.closest('[data-page]');
+  if(!b)return;
+
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('#adminMain .page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));
+
+  if(b.dataset.page==='settings'){
+    await loadSavingsRateHistory();
+  }
+
+  if(b.dataset.page==='messages'){
+    await loadAdminMessages();
+  }
+};
+$('memberForm').onsubmit=async e=>{e.preventDefault();const name=$('newName').value.trim(),phone=$('newPhone').value.trim(),pin=$('newPin').value,status=$('newMemberStatus').value;if(!name||!phone||!/^[0-9]{4}$/.test(pin)){alert('Vérifiez le nom, le téléphone et le PIN à 4 chiffres.');return}try{const created=await callMemberService({action:'create_member',full_name:name,phone,pin});let createdId=created?.member?.id||created?.member_id||created?.id||'';if(!createdId){const lookup=await sb.from('members').select('id').eq('phone',phone).maybeSingle();if(lookup.error)throw lookup.error;createdId=lookup.data?.id||'';}if(status==='inactive'){if(!createdId)throw new Error('Le membre a été créé, mais son identifiant est introuvable pour appliquer le statut Inactif.');const statusUpdate=await sb.from('members').update({active:false}).eq('id',createdId);if(statusUpdate.error)throw statusUpdate.error;}e.target.reset();await loadAdminData();const createdMember=db.members.find(m=>String(m.phone||'').trim()===phone);const memberCode=createdMember?.memberCode||createdMember?.member_code||created?.member?.member_code||created?.member_code||'';const statusText=status==='inactive'?'Statut : Inactif.':'Statut : Actif.';alert((memberCode?'Membre créé sur Supabase.\nN° AFEM : '+memberCode:'Membre créé sur Supabase. Le numéro AFEM sera visible dans la liste après actualisation.')+'\n'+statusText+'\nPIN sécurisé enregistré.');}catch(err){alert('Création impossible ou statut non enregistré : '+err.message)}};
+$('searchMember').oninput=render;
+  
+ $('txMemberSearch').oninput=()=>{
+  const q=$('txMemberSearch').value.trim().toLowerCase();
+  const matches=db.members.filter(m=>
+    !m.archived &&
+    (String(m.name||'')+' '+String(m.phone||''))
+      .toLowerCase().includes(q)
+  );
+
+  $('txMemberResults').innerHTML=!q?'':
+    matches.length
+    ? matches.map(m=>`
+      <button type="button" class="btn light"
+        data-member-id="${m.id}">
+        ${safe(m.name)} — ${safe(m.phone)}
+      </button>
+    `).join('')
+    : '<p>Aucun membre trouvé.</p>';
+};
+
+$('txMemberResults').onclick=e=>{
+  const b=e.target.closest('[data-member-id]');
+  if(!b)return;
+
+  $('txMember').value=b.dataset.memberId;
+  $('txMemberResults').innerHTML=
+    '<p>Membre sélectionné : '+
+    safe(db.members.find(m=>m.id===b.dataset.memberId)?.name||'')+
+    '</p>';
+};
+$('memberRows').onclick=async e=>{
+  const b=e.target.closest('[data-action]');
+  if(!b)return;
+  const m=db.members.find(x=>x.id===b.dataset.id);
+  if(!m)return;
+  try{
+    if(b.dataset.action==='remove'){
+      if(m.archived){
+        alert('Manm sa a deja retire nan lis manm aktif yo.');
+        return;
+      }
+      const memberBalance=balance(m.id);
+      const warning=memberBalance>0
+        ? '\\n\\nBalans aktyèl la se '+money(memberBalance)+'. Li pap efase; tout tranzaksyon ak istorik manm nan ap rete nan Supabase. Fòk administrasyon an regle balans sa a apa.'
+        : '\\n\\nTout istorik ak tranzaksyon manm nan ap rete nan Supabase.';
+      if(!confirm('Èske ou konfime retire '+m.name+' nan lis manm aktif AFEM lan?'+warning))return;
+      const {error}=await sb.from('members').update({active:false}).eq('id',m.id);
+      if(error)throw error;
+      await loadAdminData();
+      alert('Manm nan retire nan lis aktif la. Done ak istorik li yo konsève.');
+      return;
+    }
+    if(b.dataset.action==='edit'){
+      const name=prompt('Nom complet du membre :',m.name||'');
+      if(name===null)return;
+      const cleanName=name.trim();
+      if(!cleanName){alert('Le nom complet est obligatoire.');return;}
+      const phone=prompt('Téléphone du membre :',m.phone||'');
+      if(phone===null)return;
+      const cleanPhone=phone.trim();
+      if(!cleanPhone){alert('Le numéro de téléphone est obligatoire.');return;}
+      if(cleanName===m.name && cleanPhone===m.phone){return;}
+      const {error}=await sb.from('members').update({full_name:cleanName,phone:cleanPhone}).eq('id',m.id);
+      if(error)throw error;
+      await loadAdminData();
+      alert('Informations du membre modifiées avec succès.');
+    }
+    if(b.dataset.action==='toggle'){
+      const {error}=await sb.from('members').update({active:m.archived}).eq('id',m.id);
+      if(error)throw error;
+      await loadAdminData();
+    }
+    if(b.dataset.action==='pin'){
+      const p=prompt('Nouveau PIN à 4 chiffres');
+      if(p===null)return;
+      if(!/^\d{4}$/.test(p)){alert('Le PIN doit contenir 4 chiffres.');return}
+      await callMemberService({action:'reset_pin',member_id:m.id,phone:m.phone,pin:p});
+      alert('PIN du membre modifié sur Supabase.');
+    }
+  }catch(err){alert('Action impossible : '+err.message)}
+};
+$('txType').onchange=()=>{$('loanFields').classList.toggle('hidden',$('txType').value!=='Crédit');$('repayFields').classList.toggle('hidden',$('txType').value!=='Remboursement');$('txAmount').readOnly=$('txType').value==='Remboursement'};
+['principal','interest','penalty'].forEach(id=>$(id).oninput=()=>{if($('txType').value==='Remboursement')$('txAmount').value=['principal','interest','penalty'].reduce((s,k)=>s+Number($(k).value||0),0)});
+  
+let afemTransactionSubmitting = false;
+$('txForm').onsubmit=async e=>{
+  e.preventDefault();
+  if (afemTransactionSubmitting) return;
+  afemTransactionSubmitting = true;
+  const submitButton = e.target.querySelector('button[type="submit"]');
+  if (submitButton) submitButton.disabled = true;
+  try {
+  const memberId=$('txMember').value;
+  const type=$('txType').value;
+  const amount=Number($('txAmount').value);
+  const m=db.members.find(x=>x.id===memberId);
+
+  if(!m||!Number.isFinite(amount)||amount<=0)
+    return alert('Membre ou montant invalide.');
+
+  let principal=0,interest=0,penalty=0;
+
+  if(type==='Retrait'&&amount>balance(memberId))
+    return alert('Épargne insuffisante.');
+
+  if(type==='Crédit'&&amount>cashBal())
+    return alert('Caisse administrative insuffisante pour ce crédit.');
+
+  if(type==='Retrait'&&amount>cashBal())
+    return alert('Caisse administrative insuffisante pour ce retrait.');
+
+  if(type==='Remboursement'){
+    principal=+$('principal').value;
+    interest=+$('interest').value;
+    penalty=+$('penalty').value;
+
+    if(Math.abs(principal+interest+penalty-amount)>.001)
+      return alert('Le total doit égaler capital + intérêts + pénalité.');
+
+    const debt=Math.max(0,
+      activeTx().filter(t=>t.memberId===memberId&&t.type==='Crédit').reduce((s,t)=>s+t.amount,0)-
+      activeTx().filter(t=>t.memberId===memberId&&t.type==='Remboursement').reduce((s,t)=>s+(t.principal||0),0)
+    );
+
+    if(principal>debt)
+      return alert('Le capital dépasse la dette restante ('+money(debt)+').');
+  }
+ const payload={
+    p_member_id:memberId,
+    p_type:TYPE_TO_DB[type],
+    p_amount:amount,
+    p_operation_date:todayISO(),
+    p_note:$('txNote').value.trim(),
+    p_capital:principal,
+    p_interest:interest,
+    p_penalty:penalty,
+    p_rate:type==='Crédit'?Number($('rate').value):null,
+ };
+    const offlineId=afemNewOperationId();
+
+  if(!navigator.onLine){
+    try{
+      afemSavePending(payload,offlineId);
+      e.target.reset();
+      $('txType').value='Dépôt';
+      $('loanFields').classList.add('hidden');
+      $('repayFields').classList.add('hidden');
+      $('txAmount').readOnly=false;
+      return alert('Opération enregistrée sur ce téléphone. Elle sera envoyée à Supabase quand Internet revient.');
+    }catch(err){
+      return alert('Impossible de sauvegarder localement : '+err.message);
+    }
+  }
+
+  try{
+    const {error}=await sb.rpc('afem_record_transaction',{
+      ...payload,
+      p_idempotency_key:offlineId
+    });
+
+    if(error)throw error;
+
+    e.target.reset();
+    $('txType').value='Dépôt';
+    $('loanFields').classList.add('hidden');
+    $('repayFields').classList.add('hidden');
+    $('txAmount').readOnly=false;
+
+    try{
+      await loadAdminData();
+    }catch(refreshError){
+      console.warn('Actualisation impossible:',refreshError);
+    }
+
+    alert('Opération enregistrée sur Supabase.');
+  }catch(err){
+    const msg=String(err.message||err);
+    const networkError=!navigator.onLine||err instanceof TypeError||/fetch|network|failed to send/i.test(msg);
+
+    if(networkError){
+      try{
+        afemSavePending(payload,offlineId);
+        e.target.reset();
+        $('txType').value='Dépôt';
+        $('loanFields').classList.add('hidden');
+        $('repayFields').classList.add('hidden');
+        $('txAmount').readOnly=false;
+        return alert('Connexion interrompue. Opération sauvegardée localement; elle sera renvoyée quand Internet revient.');
+      }catch(saveError){
+        return alert('Erreur de connexion et sauvegarde locale impossible : '+saveError.message);
+      }
+    }
+
+    alert('Enregistrement impossible : '+msg);
+  }  } finally {
+    afemTransactionSubmitting = false;
+    if (submitButton) submitButton.disabled = false;
+  }
+};
+ 
+function render(){
+ $('mCount').textContent=db.members.filter(m=>!m.archived).length;$('savings').textContent=money(db.members.filter(m=>!m.archived).reduce((s,m)=>s+balance(m.id),0));$('loans').textContent=money(activeTx().filter(t=>t.type==='Crédit').reduce((s,t)=>s+t.amount,0));$('admincash').textContent=money(cashBal());$('cashBalance').textContent=money(cashBal());$('emergency').textContent=money(fundBal('secours'));$('death').textContent=money(fundBal('deces'));
+ const recent=activeTx().slice(0,6);$('recent').innerHTML=recent.length?recent.map(t=>`<tr><td>${safe(t.date)}</td><td>${safe(db.members.find(m=>m.id===t.memberId)?.name||'—')}</td><td>${operationBadge(t.type)}</td><td><b>${money(t.amount)}</b></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Aucune opération.</td></tr>';
+   const q=$('searchMember').value.toLowerCase();
+ const members=db.members.filter(m=>(m.memberCode+' '+m.name+' '+m.phone).toLowerCase().includes(q));
+ $('memberRows').innerHTML=members.length
+ ? members.map(m=>`<tr><td data-label="N° AFEM"><span class="member-code-badge">${safe(m.memberCode||m.member_code||'N° NON ATTRIBUÉ')}</span></td><td data-label="Nom"><strong>${safe(m.name)}</strong></td><td data-label="Téléphone">${safe(m.phone)}</td><td data-label="Épargne">${money(balance(m.id))}</td><td data-label="Statut"><span class="tag">${m.archived?'Retiré / désactivé':'Actif'}</span></td><td data-label="Action"><div class="action-group"><button class="btn light" data-action="edit" data-id="${m.id}">✏️ Modifier</button><button class="btn light" data-action="pin" data-id="${m.id}">🔐 Changer PIN</button><button class="btn light" data-action="toggle" data-id="${m.id}">${m.archived?'♻️ Réactiver':'⏸️ Désactiver'}</button>${m.archived?'':'<button class="btn red" data-action="remove" data-id="'+m.id+'">🗑️ Retire</button>'}</div></td></tr>`).join('')
+ : '<tr><td colspan="6" class="empty">Aucun membre.</td></tr>';
+
+ if($('txMember')) {
+   const selectedMember=$('txMember').value;
+   const search=($('txMemberSearch')?.value||'').trim().toLowerCase();
+   const matchingMembers=db.members.filter(m=>
+     !m.archived &&
+     (!search||(String(m.memberCode||'')+' '+String(m.name||'')+' '+String(m.phone||'')).toLowerCase().includes(search))
+   );
+   $('txMember').innerHTML='<option value="">Choisir</option>'+
+     matchingMembers.map(m=>`<option value="${m.id}">${safe(m.memberCode||'')} · ${safe(m.name)} — ${safe(m.phone)}</option>`).join('');
+   if(matchingMembers.some(m=>m.id===selectedMember)) $('txMember').value=selectedMember;
+ } if($('txRows')) $('txRows').innerHTML=db.transactions.length?db.transactions.slice().reverse().map(t=>`<tr><td>${safe(t.date)}</td><td>${safe(db.members.find(m=>m.id===t.memberId)?.name||'—')}</td><td>${operationBadge(t.type)}</td><td><b>${money(t.amount)}</b></td><td>${safe(t.note)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Aucune opération.</td></tr>';
+ $('cashRows').innerHTML=db.cash.length?db.cash.slice().reverse().map(c=>`<tr><td>${safe(c.date)}</td><td>${safe(c.direction)}</td><td>${money(c.amount)}</td><td>${safe(c.note)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Aucun mouvement.</td></tr>';
+ $('fundRows').innerHTML=db.funds.length?db.funds.slice().reverse().map(f=>`<tr><td>${safe(f.date)}</td><td>${f.kind==='secours'?'Kès sekou':'Fon de dè'}</td><td>${safe(f.direction)}</td><td>${money(f.amount)}</td><td>${safe(f.note)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Aucun mouvement.</td></tr>';
+ const sum=t=>activeTx().filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0),principalTotal=activeTx().filter(x=>x.type==='Remboursement').reduce((s,x)=>s+(x.principal||0),0),income=activeTx().filter(x=>x.type==='Remboursement').reduce((s,x)=>s+(x.interest||0)+(x.penalty||0),0);
+ $('rDeposits').textContent=money(sum('Dépôt'));$('rWithdrawals').textContent=money(sum('Retrait'));$('rPrincipal').textContent=money(principalTotal);$('rIncome').textContent=money(income);$('rLoans').textContent=money(sum('Crédit'));$('rDebt').textContent=money(Math.max(0,sum('Crédit')-principalTotal));
+} function afemExportBackup() {
+  try {
+    if (!db || !Array.isArray(db.members) ||
+        !Array.isArray(db.transactions)) {
+      alert('Done AFEM yo poko chaje.');
+      return;
+    }
+
+    const backup = {
+      app: 'AFEM',
+      date: new Date().toISOString(),
+      data: db
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: 'application/json' }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'AFEM-Sauvegarde-' +
+      new Date().toISOString().slice(0, 10) + '.json';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    alert('Sauvegarde AFEM telechaje.');
+  } catch (error) {
+    alert('Erè sauvegarde : ' + error.message);
+  }
+}
+
+$('exportBtn').onclick = afemExportBackup;
+$('exportBtn2').onclick = afemExportBackup;
+// Aucun cache local n'est fusionné automatiquement avec le cloud : les données Supabase existantes restent la source de vérité.
+ 
+/* AFEM - Depo lokal pou operasyon offline */
+const AFEM_OFFLINE_KEY = 'afem_pending_operations_v1';
+
+function afemGetPending() {
+  try {
+    return JSON.parse(localStorage.getItem(AFEM_OFFLINE_KEY) || '[]');
+  } catch (error) {
+    return [];
+  }
+}
+
+function afemNewOperationId() {
+  if (globalThis.crypto && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'afem-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+}
+
+function afemSavePending(operation, offlineId = afemNewOperationId()) {
+  const pending = afemGetPending();
+
+  if (pending.some(item => item.offline_id === offlineId)) {
+    return offlineId;
+  }
+
+  pending.push({
+    ...operation,
+    offline_id: offlineId,
+    created_offline_at: new Date().toISOString(),
+    sync_status: 'pending'
+  });
+
+  localStorage.setItem(AFEM_OFFLINE_KEY, JSON.stringify(pending));
+  return offlineId;
+}
+
+function afemRemovePending(offlineId) {
+  const pending = afemGetPending().filter(
+    item => item.offline_id !== offlineId
+  );
+  localStorage.setItem(AFEM_OFFLINE_KEY, JSON.stringify(pending));
+}
+
+function afemPendingCount() {
+  return afemGetPending().length;
+}
+
+let afemSyncInProgress = false;
+
+async function afemSyncPending() {
+  if (
+    !navigator.onLine ||
+    afemSyncInProgress ||
+    role !== 'admin' ||
+    !sessionUser
+  ) return;
+
+  const pending = afemGetPending();
+  if (!pending.length) return;
+
+  afemSyncInProgress = true;
+  let synced = 0;
+
+  try {
+    for (const item of pending) {
+      const {
+        offline_id,
+        created_offline_at,
+        sync_status,
+        ...payload
+      } = item;
+
+      try {
+        const { error } = await sb.rpc('afem_record_transaction', {
+          ...payload,
+          p_idempotency_key: offline_id
+        });
+
+        if (error) throw error;
+
+        afemRemovePending(offline_id);
+        synced++;
+      } catch (error) {
+        console.warn(
+          'AFEM: operasyon offline poko senkronize:',
+          offline_id,
+          error
+        );
+        break;
+      }
+    }
+
+    if (synced > 0) {
+      await loadAdminData();
+      console.info('AFEM: operasyon offline senkronize:', synced);
+    }
+  } finally {
+    afemSyncInProgress = false;
+  }
+}
+
+window.addEventListener('online', afemSyncPending);
+
+choose('admin');
+$('txType').onchange();
+/* AFEM - MESSAGERIE MEMBRES / ADMIN */
+
+ 
+async function loadMemberMessages() {
+  if (!activeMember) return;
+
+  const box = $('memberMessages');
+  box.textContent = 'Chargement des messages...';
+
+  try {
+    const { data: messages, error } = await sb
+      .from('member_messages')
+      .select('id, member_id, sender_role, message, created_at')
+      .eq('member_id', activeMember.id)
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+
+    const { data: voices, error: voiceError } = await sb
+      .from('member_voice_messages')
+      .select('id, member_id, sender_role, storage_path, created_at')
+      .eq('member_id', activeMember.id)
+      .order('created_at', { ascending: true });
+
+    if (voiceError) throw voiceError;
+
+    const allMessages = [
+      ...(messages || []).map(m => ({ ...m, kind: 'text' })),
+      ...(voices || []).map(v => ({ ...v, kind: 'voice' }))
+    ].sort((a, b) =>
+      new Date(a.created_at) - new Date(b.created_at)
+    );
+
+    if (!allMessages.length) {
+      box.innerHTML = '<p>Aucun message.</p>';
+      return;
+    }
+
+    const rendered = await Promise.all(
+      allMessages.map(async m => {
+        const sender = m.sender_role === 'admin'
+          ? 'Administration AFEM'
+          : 'Vous';
+
+        let content = '';
+
+        if (m.kind === 'voice') {
+          const { data, error } = await sb.storage
+            .from('voice-messages')
+            .createSignedUrl(m.storage_path, 3600);
+
+          if (error) {
+            content = '<p>Audio indisponible.</p>';
+          } else {
+            content = `
+              <audio controls preload="none"
+                style="width:100%;max-width:300px">
+                <source src="${data.signedUrl}">
+              </audio>`;
+          }
+        } else {
+          content = `<p>${safe(m.message || '')}</p>`;
+        }
+
+        return `
+          <div class="panel">
+            <b>${sender}</b>
+            <small>${safe(new Date(m.created_at).toLocaleString('fr-FR'))}</small>
+            ${content}
+          </div>`;
+      })
+    );
+     box.innerHTML = rendered.join('');
+  } catch (error) {
+    console.error('AFEM messages:', error);
+    box.textContent = 'Erreur : ' + error.message;
+  }
+}
+
+let afemSoundEnabled = false;
+let afemAudioContext = null;
+
+function afemPlayMessageSound() {
+  if (!afemSoundEnabled || !afemAudioContext) return;
+
+  const oscillator = afemAudioContext.createOscillator();
+  const gain = afemAudioContext.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(afemAudioContext.destination);
+
+  oscillator.frequency.value = 880;
+  gain.gain.value = 0.15;
+
+  oscillator.start();
+  oscillator.stop(afemAudioContext.currentTime + 0.25);
+}
+
+function afemActivateMessageSound() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  if (!afemAudioContext) {
+    afemAudioContext = new AudioContextClass();
+  }
+
+  afemAudioContext.resume();
+  afemSoundEnabled = true;
+  afemPlayMessageSound();
+}
+$('memberMessageForm').onsubmit = async e => {
+  e.preventDefault();
+
+  if (!activeMember) return alert('Reconnectez-vous.');
+
+  const message = $('memberMessageText').value.trim();
+  if (!message) return;
+
+  const button = $('memberMessageSend');
+  button.disabled = true;
+
+   
+try {
+    const { data: savedMessage, error } = await sb
+      .from('member_messages')
+      .insert({
+        member_id: activeMember.id,
+        sender_role: 'member',
+        message
+      })
+      .select('id')
+      .single();
+
+    if (error) throw error;
+
+    try {
+      const { error: pushError } = await sb.functions.invoke('afem-push-', {
+        body: { message_id: savedMessage.id }
+      });
+      if (pushError) console.error('AFEM push:', pushError);
+    } catch (pushError) {
+      console.error('AFEM push:', pushError);
+    }
+
+    $('memberMessageText').value = '';
+    await loadMemberMessages();
+    alert('Message envoyé à AFEM.');
+
+  } catch (err) {
+    alert('Erreur : ' + err.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+async function loadAdminMessages() {
+  const box = $('adminMessages');
+  if (!box) return;
+
+  box.textContent = 'Chargement des messages...';
+
+  try {
+    const { data: messages, error } = await sb
+      .from('member_messages')
+      .select('id,member_id,sender_role,message,created_at')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    const { data: voices, error: voiceError } = await sb
+      .from('member_voice_messages')
+      .select('id,member_id,sender_role,storage_path,created_at')
+      .order('created_at', { ascending: false });
+
+    if (voiceError) throw voiceError;
+
+    const allMessages = [
+      ...(messages || []).map(m => ({ ...m, kind: 'text' })),
+      ...(voices || []).map(m => ({ ...m, kind: 'voice' }))
+    ].sort((a, b) =>
+      new Date(b.created_at) - new Date(a.created_at)
+    );
+
+    if (!allMessages.length) {
+      box.innerHTML = '<p>Aucun message reçu.</p>';
+      return;
+    }
+
+    const rendered = await Promise.all(
+      allMessages.map(async m => {
+        const member = db.members.find(
+          x => x.id === m.member_id
+        );
+
+        let content = '';
+
+        if (m.kind === 'voice') {
+          const { data, error } = await sb.storage
+            .from('voice-messages')
+            .createSignedUrl(m.storage_path, 3600);
+
+          content = error || !data?.signedUrl
+            ? '<p>Audio indisponible.</p>'
+            : `<audio controls preload="none"
+                 style="width:100%;max-width:300px">
+                 <source src="${safe(data.signedUrl)}">
+               </audio>`;
+        } else {
+          content = `<p>${safe(m.message || '')}</p>`;
+        }
+
+        return `
+          <div class="panel">
+            <b>${safe(member?.name || 'Membre')}</b>
+            <small>
+              ${safe(member?.phone || '')} ·
+              ${safe(new Date(m.created_at).toLocaleString('fr-FR'))}
+            </small>
+            <p><b>${
+              m.sender_role === 'admin'
+                ? 'Réponse AFEM'
+                : 'Message du membre'
+            }</b></p>
+            ${content}
+            ${m.sender_role === 'member' ? `
+              <form class="adminReplyForm"
+                data-member-id="${safe(m.member_id)}">
+                <textarea name="reply" rows="2"
+                  placeholder="Écrire une réponse..."
+                  required></textarea>
+                <button type="submit">
+                  Envoyer la réponse
+                </button>
+              </form>
+            ` : ''}
+          </div>
+        `;
+      })
+    );
+
+    box.innerHTML = rendered.join('');
+box.querySelectorAll('.adminReplyForm').forEach(form => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '🎙️ Voye mesaj vwa';
+
+  button.addEventListener('click', () => {
+   
+    adminRecordVoice(form.dataset.memberId, button);
+  });
+
+  form.appendChild(button);
+});
+  } catch (err) {
+    console.error('AFEM messages:', err);
+    box.textContent = 'Erreur : ' + err.message;
+  }
+}
+ let adminVoiceRecorder = null;
+let adminVoiceBusy = false;
+ async function adminRecordVoice(memberId, button) {
+     if (adminVoiceRecorder &&
+      adminVoiceRecorder.state === 'recording') {
+    if (adminVoiceRecorder.voiceButton === button) {
+      adminVoiceRecorder.stop();
+    }
+    return;
+  }
+
+  if (adminVoiceBusy) return;
+  let stream = null;
+
+  try {
+    adminVoiceBusy = true;
+
+    if (!navigator.mediaDevices?.getUserMedia ||
+        !window.MediaRecorder) {
+      throw new Error('Mikwo a pa disponib.');
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+     let mimeType = '';
+const formats = ['audio/webm', 'audio/mp4', 'audio/ogg'];
+
+for (const format of formats) {
+  if (MediaRecorder.isTypeSupported(format)) {
+    mimeType = format;
+    break;
+  }
+}
+
+const recorder = new MediaRecorder(
+  stream,
+  mimeType ? { mimeType } : undefined
+);
+    const chunks = [];
+
+    adminVoiceRecorder = recorder;
+    recorder.voiceButton = button;
+
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) chunks.push(event.data);
+    };
+
+    recorder.onstop = async () => {
+      button.disabled = true;
+      button.textContent = 'Envoi en cours...';
+
+      try {
+        const blob = new Blob(chunks, {
+          type: recorder.mimeType || 'audio/webm'
+        });
+
+        if (!blob.size) throw new Error('Vwa a vid.');
+
+        const ext = blob.type.includes('mp4') ? 'mp4'
+          : blob.type.includes('ogg') ? 'ogg' : 'webm';
+
+        const path = memberId + '/admin-' +
+          Date.now() + '.' + ext;
+
+        const { error: uploadError } = await sb.storage
+          .from('voice-messages')
+          .upload(path, blob, {
+            contentType: blob.type,
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: savedVoice, error: saveError } = await sb
+          .from('member_voice_messages')
+          .insert({
+            member_id: memberId,
+            sender_role: 'admin',
+            storage_path: path
+          })
+          .select('id')
+          .single();
+
+        if (saveError) throw saveError;
+
+        const { error: pushError } = await sb.functions.invoke('afem-push-', {
+          body: { voice_message_id: savedVoice.id }
+        });
+
+        if (pushError) {
+          console.error('AFEM voice push:', pushError);
+        }
+
+        await loadAdminMessages();
+        alert('Mesaj vwa a voye.');
+
+      } catch (error) {
+        alert('Erè voye vwa: ' + error.message);
+      } finally {
+        if (stream) {
+          stream.getTracks().forEach(track => track.stop());
+        }
+
+        adminVoiceRecorder = null;
+        adminVoiceBusy = false;
+        button.disabled = false;
+        button.textContent = '🎙️ Voye mesaj vwa';
+      }
+    };
+
+    recorder.start();
+    button.textContent = '⏹️ Sispann anrejistreman';
+
+  } catch (error) {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
+
+    adminVoiceRecorder = null;
+    adminVoiceBusy = false;
+    button.disabled = false;
+    button.textContent = '🎙️ Voye mesaj vwa';
+    alert('Erè mikwo: ' + error.message);
+  }
+}
+
+$('adminMessages').addEventListener('submit', async e => {
+  const form = e.target.closest('.adminReplyForm');
+  if (!form) return;
+
+  e.preventDefault();
+
+  const message = form.elements.reply.value.trim();
+  const memberId = form.dataset.memberId;
+  if (!message || !memberId) return;
+
+  const button = form.querySelector('button');
+  button.disabled = true;
+
+  try {
+    const { data: savedMessage, error } = await sb
+      .from('member_messages')
+      .insert({
+        member_id: memberId,
+        sender_role: 'admin',
+        message
+      })
+      .select('id')
+      .single();
+
+    if (error) throw error;
+
+    const { error: pushError } = await sb.functions.invoke('afem-push-', {
+      body: { message_id: savedMessage.id }
+    });
+
+    if (pushError) {
+      console.error('AFEM push:', pushError);
+    }
+
+    await loadAdminMessages();
+    alert('Réponse envoyée au membre.');
+
+  } catch (err) {
+    alert('Erreur : ' + err.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+ 
+
+/* AFEM - ACTIVATION DES NOTIFICATIONS PUSH */
+
+const AFEM_VAPID_PUBLIC_KEY = 'BO9IJxl-F24KrxYnp2a2D935FMMTg1xbsex7Arn0th8fCfnWTN6c5W9tsoX8P5AuiThMymbtMnPeXRWEYWDkSvE';
+
+function afemVapidKey(value) {
+  const padding = '='.repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+  return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+}
+
+const activatePushButton = $('activatePush');
+
+if (activatePushButton) {
+  activatePushButton.onclick = async () => {
+    activatePushButton.disabled = true;
+
+    try {
+      if (!('serviceWorker' in navigator) ||
+          !('PushManager' in window) ||
+          !('Notification' in window)) {
+        throw new Error('Navigatè sa a pa sipòte notifikasyon push.');
+      }
+
+      const permission = await Notification.requestPermission();
+
+      if (permission !== 'granted') {
+        throw new Error('Ou dwe otorize notifikasyon AFEM yo.');
+      }
+
+      const { data: { user }, error: userError } = await sb.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error('Reconnectez-vous à votre compte AFEM.');
+      }
+
+      sessionUser = user;
+
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: afemVapidKey(AFEM_VAPID_PUBLIC_KEY)
+        });
+      }
+
+      const keys = subscription.toJSON().keys;
+
+      if (!keys || !keys.p256dh || !keys.auth) {
+        throw new Error('Kle notifikasyon yo pa disponib.');
+      }
+
+      const { data: existing, error: checkError } = await sb
+        .from('push_subscriptions')
+        .select('id')
+        .eq('endpoint', subscription.endpoint)
+        .maybeSingle();
+
+      if (checkError) throw checkError;
+
+      if (!existing) {
+        const { error: insertError } = await sb
+          .from('push_subscriptions')
+          .insert({
+            user_id: user.id,
+            endpoint: subscription.endpoint,
+            p256dh: keys.p256dh,
+            auth: keys.auth
+          });
+
+        if (insertError) throw insertError;
+      }
+
+      alert('Notifikasyon AFEM aktive sou telefòn sa a.');
+    } catch (err) {
+      alert('Aktivasyon echwe: ' + (err.message || err));
+    } finally {
+      activatePushButton.disabled = false;
+    }
+  };
+}
+
+window.addEventListener('focus', refreshNotificationCount);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshNotificationCount();
+});
+</script>
+<script>
+// AFEM - MESSAGES VOCAUX
+
+let afemRecorder = null;
+let afemAudioChunks = [];
+let afemAudioStream = null;
+
+const voiceRecordBtn = document.getElementById('voiceRecordBtn');
+const voiceStopBtn = document.getElementById('voiceStopBtn');
+const voiceStatus = document.getElementById('voiceStatus');
+
+if (voiceRecordBtn && voiceStopBtn && voiceStatus) {
+
+  voiceRecordBtn.addEventListener('click', async () => {
+    try {
+      if (!activeMember) {
+        voiceStatus.textContent = 'Connectez-vous à votre compte AFEM.';
+        return;
+      }
+
+      if (!navigator.mediaDevices?.getUserMedia ||
+          !window.MediaRecorder) {
+        throw new Error('Navigatè sa a pa sipòte anrejistreman vokal.');
+      }
+
+      afemAudioStream = await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+      let mimeType = '';
+      const formats = ['audio/webm', 'audio/mp4', 'audio/ogg'];
+
+      for (const format of formats) {
+        if (MediaRecorder.isTypeSupported(format)) {
+          mimeType = format;
+          break;
+        }
+      }
+
+      afemAudioChunks = [];
+
+      afemRecorder = new MediaRecorder(
+        afemAudioStream,
+        mimeType ? { mimeType } : undefined
+      );
+
+      afemRecorder.ondataavailable = event => {
+        if (event.data.size > 0) {
+          afemAudioChunks.push(event.data);
+        }
+      };
+
+      afemRecorder.onstop = async () => {
+        try {
+          voiceStatus.textContent = 'Envoi du message vocal...';
+
+          const audioBlob = new Blob(afemAudioChunks, {
+            type: afemRecorder.mimeType || 'audio/webm'
+          });
+
+          const extension = audioBlob.type.includes('mp4')
+            ? 'mp4'
+            : audioBlob.type.includes('ogg')
+            ? 'ogg'
+            : 'webm';
+
+          const filePath =
+            activeMember.id + '/' + Date.now() + '.' + extension;
+
+          const { error: uploadError } = await sb.storage
+            .from('voice-messages')
+            .upload(filePath, audioBlob, {
+              contentType: audioBlob.type,
+              upsert: false
+            });
+
+          if (uploadError) throw uploadError;
+ const { data: savedVoice, error: saveError } = await sb
+  .from('member_voice_messages')
+  .insert({
+    member_id: activeMember.id,
+    sender_role: 'member',
+    storage_path: filePath
+  })
+  .select('id')
+  .single();
+
+if (saveError) {
+  await sb.storage.from('voice-messages').remove([filePath]);
+  throw saveError;
+}
+
+const { error: pushError } = await sb.functions.invoke('afem-push-', {
+  body: { voice_message_id: savedVoice.id }
+});
+
+if (pushError) {
+  console.error('AFEM voice push:', pushError);
+}
+
+          if (saveError) {
+            await sb.storage.from('voice-messages').remove([filePath]);
+            throw saveError;
+          }
+
+          voiceStatus.textContent = '✅ Message vocal envoyé à AFEM.';
+        } catch (error) {
+          console.error('AFEM voice:', error);
+          voiceStatus.textContent =
+            'Erreur d’envoi : ' + error.message;
+        } finally {
+          if (afemAudioStream) {
+            afemAudioStream.getTracks().forEach(track => track.stop());
+            afemAudioStream = null;
+          }
+          voiceRecordBtn.disabled = false;
+          voiceStopBtn.disabled = true;
+        }
+      };
+
+      afemRecorder.start();
+      voiceRecordBtn.disabled = true;
+      voiceStopBtn.disabled = false;
+      voiceStatus.textContent = '🔴 Enregistrement en cours...';
+
+    } catch (error) {
+      console.error('AFEM microphone:', error);
+      voiceStatus.textContent = 'Erreur microphone : ' + error.message;
+
+      if (afemAudioStream) {
+        afemAudioStream.getTracks().forEach(track => track.stop());
+        afemAudioStream = null;
+      }
+      voiceRecordBtn.disabled = false;
+      voiceStopBtn.disabled = true;
+    }
+  });
+
+  voiceStopBtn.addEventListener('click', () => {
+    if (afemRecorder && afemRecorder.state === 'recording') {
+      afemRecorder.stop();
+    }
+  });
+}
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(function (registration) {
+        console.log("AFEM PWA aktive:", registration.scope);
+      })
+      .catch(function (error) {
+        console.error("Erè Service Worker:", error);
+      });
+  });
+}
+</script>
+
+<script>
+/* AFEM reminders: local browser notifications; never send messages automatically. */
+(function(){
+  const enableBtn=document.getElementById('afemEnableReminders');
+  const testBtn=document.getElementById('afemTestReminder');
+  const status=document.getElementById('afemReminderStatus');
+  if(!enableBtn||!status) return;
+  const KEY='afem_reminder_last_sent_v1';
+  function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function reminderForToday(){const d=new Date();if(d.getDate()===28)return {key:'monthly-'+todayKey(),title:'Rapèl AFEM — 28',body:'Jodi a se 28 la. Administratè a: verifye enterè kredi ki dwe peye chak mwa.'};if(d.getDay()===6)return {key:'weekly-'+todayKey(),title:'Rapèl AFEM — Samdi',body:'Jodi a se samdi. Administratè a: raple manm yo kotizasyon / epay pèsonèl chak semèn.'};return null;}
+  function notify(item){if(!item||!('Notification' in window)||Notification.permission!=='granted')return;const sent=JSON.parse(localStorage.getItem(KEY)||'{}');if(sent[item.key])return;new Notification(item.title,{body:item.body,icon:'./icon-192.png'});sent[item.key]=true;localStorage.setItem(KEY,JSON.stringify(sent));status.textContent='Rapèl aktive. Dènye verifikasyon: '+todayKey()+'.';}
+  enableBtn.addEventListener('click',async()=>{if(!('Notification' in window)){status.textContent='Navigatè sa a pa sipòte notifikasyon.';return;}const permission=await Notification.requestPermission();if(permission==='granted'){localStorage.setItem('afem_reminders_enabled','1');status.textContent='Rapèl yo aktive sou telefòn sa a. Kenbe aplikasyon an disponib pou li ka verifye dat yo.';const item=reminderForToday();if(item)notify(item);}else{status.textContent='Ou pa otorize notifikasyon yo. Tanpri aktive yo nan paramèt navigatè a.';}});
+  if(testBtn)testBtn.addEventListener('click',()=>{if(!('Notification' in window)||Notification.permission!=='granted'){status.textContent='Aktive rapèl yo anvan ou fè tès la.';return;}new Notification('Tès rapèl AFEM',{body:'Notifikasyon AFEM ap fonksyone sou telefòn sa a.'});status.textContent='Tès la fèt.';});
+  function check(){if(localStorage.getItem('afem_reminders_enabled')==='1')notify(reminderForToday());}
+  check();setInterval(check,60*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+  if(localStorage.getItem('afem_reminders_enabled')==='1')status.textContent='Rapèl yo aktive sou telefòn sa a.';
+})();
+</script>
+</body>
+</html>
