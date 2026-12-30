@@ -2021,7 +2021,10 @@ $('txType').onchange();
  
 async function loadMemberMessages() {
   if (!activeMember) return;
-
+  const { error: readError } = await sb.rpc(
+    'afem_mark_member_messages_read'
+  );
+  if (readError) console.error('AFEM read receipt:', readError);
   const box = $('memberMessages');
   box.textContent = 'Chargement des messages...';
 
