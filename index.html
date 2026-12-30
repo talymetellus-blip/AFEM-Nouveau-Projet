@@ -2190,7 +2190,7 @@ async function loadAdminMessages() {
 
     const { data: voices, error: voiceError } = await sb
       .from('member_voice_messages')
-      .select('id,member_id,sender_role,storage_path,created_at')
+       .select('id,member_id,sender_role,message,created_at,is_read')
       .order('created_at', { ascending: false });
 
     if (voiceError) throw voiceError;
