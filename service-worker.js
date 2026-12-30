@@ -91,10 +91,9 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
   event.waitUntil((async () => {
-    const target = new URL(
-      event.notification.data?.url || './',
-      self.location.origin
-    );
+     const target = new URL(
+  'https://talymetellus-blip.github.io/AFEM-Nouveau-Projet/'
+);
 
     if (target.origin !== self.location.origin) {
       return;
