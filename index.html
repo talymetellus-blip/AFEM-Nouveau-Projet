@@ -507,6 +507,45 @@ placeholder="Tape non oswa telefòn manm lan..." autocomplete="off">
     <div id="memberCodeDisplay" style="font-weight:800;color:#c9a64b;margin:4px 0 12px"></div>
     <div class="metric" style="color:#e8eadf">Mon épargne disponible</div>
      <div class="value" id="memberSavings">0,00 G</div>
+     <div class="panel" style="border:1px solid #c9a64b;margin-top:12px">
+  <h2>💸 Fè yon demann retrè</h2>
+
+  <p style="color:#555">
+    Ou ka mande retrè sou ekonomi ki depase kredi
+    ou poko fin remèt la.
+  </p>
+
+  <label for="memberWithdrawAmount">
+    Kantite lajan ou vle retire (G)
+  </label>
+
+  <input
+    id="memberWithdrawAmount"
+    type="number"
+    min="1"
+    step="0.01"
+    placeholder="Antre kantite lajan an"
+    required
+    style="width:100%;padding:12px;
+    margin:8px 0;border:1px solid #ccc;
+    border-radius:8px"
+  >
+
+  <button
+    type="button"
+    id="memberWithdrawBtn"
+    style="width:100%;padding:13px;
+    background:#123c2d;color:white;
+    border:0;border-radius:8px;
+    font-weight:bold"
+  >
+    💸 Soumèt demann retrè
+  </button>
+
+  <p id="memberWithdrawStatus"
+     style="margin-top:10px;font-weight:bold">
+  </p>
+</div>
 <div class="panel" style="border:1px solid #c9a64b">
   <h2>💳 Moyen de paiement</h2>
 
