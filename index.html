@@ -1682,6 +1682,33 @@ $('memberHistoryNav').onclick = e => {
     await loadAdminMessages();
   }
 };
+$('memberWithdrawBtn').onclick = async () => {
+  const amount = Number($('memberWithdrawAmount').value);
+  const status = $('memberWithdrawStatus');
+
+  status.textContent = '⏳ Nap voye demann retrè a...';
+
+  if (!amount || amount <= 0) {
+    status.textContent = 'Mete yon montan ki valab.';
+    return;
+  }
+
+  try {
+    const { data, error } = await sb.rpc(
+      'afem_member_request_withdrawal',
+      { p_amount: amount }
+    );
+
+    if (error) throw error;
+
+    status.textContent =
+      '✅ Demann retrè ou voye avèk siksè. Li an atant apwobasyon administratè a.';
+
+    $('memberWithdrawAmount').value = '';
+  } catch (err) {
+    status.textContent = '❌ ' + err.message;
+  }
+}; 
 $('memberForm').onsubmit=async e=>{e.preventDefault();const name=$('newName').value.trim(),phone=$('newPhone').value.trim(),pin=$('newPin').value,status=$('newMemberStatus').value;if(!name||!phone||!/^[0-9]{4}$/.test(pin)){alert('Vérifiez le nom, le téléphone et le PIN à 4 chiffres.');return}try{const created=await callMemberService({action:'create_member',full_name:name,phone,pin});let createdId=created?.member?.id||created?.member_id||created?.id||'';if(!createdId){const lookup=await sb.from('members').select('id').eq('phone',phone).maybeSingle();if(lookup.error)throw lookup.error;createdId=lookup.data?.id||'';}if(status==='inactive'){if(!createdId)throw new Error('Le membre a été créé, mais son identifiant est introuvable pour appliquer le statut Inactif.');const statusUpdate=await sb.from('members').update({active:false}).eq('id',createdId);if(statusUpdate.error)throw statusUpdate.error;}e.target.reset();await loadAdminData();const createdMember=db.members.find(m=>String(m.phone||'').trim()===phone);const memberCode=createdMember?.memberCode||createdMember?.member_code||created?.member?.member_code||created?.member_code||'';const statusText=status==='inactive'?'Statut : Inactif.':'Statut : Actif.';alert((memberCode?'Membre créé sur Supabase.\nN° AFEM : '+memberCode:'Membre créé sur Supabase. Le numéro AFEM sera visible dans la liste après actualisation.')+'\n'+statusText+'\nPIN sécurisé enregistré.');}catch(err){alert('Création impossible ou statut non enregistré : '+err.message)}};
 $('searchMember').oninput=render;
   
